@@ -165,6 +165,7 @@ docs/                 PLAN、PROGRESS、DECISIONS（D-001～D-011）、SECURITY�
 - 借貸池 salt 公開（D-007）是刻意的取捨：池子寫入的紀錄可從 `PoolAttested` 事件重建明文。
 - 每個 ME ID 同時只能有一筆進行中的借款；紀錄上限 32 筆（D-008）。
 - 無效 proof 會吃掉轉發的全部 gas（EVM 預編譯行為，`docs/ZK.md`）。
-- GitHub Actions CI（`.github/workflows/ci.yml`）**還沒在 GitHub 上實際跑過**。
-  - push 後要看結果。
-  - `pnpm -r test` 會跑 circuits 的 G4/G3（約 3.5 分鐘），可能需要調整 timeout 或案例數。
+- GitHub repo：https://github.com/MickXie/credpass（私人）。每次交接都要 commit **並 push**。
+- GitHub Actions CI（`.github/workflows/ci.yml`）已通過（2026-12-05，Run #2：contracts 52 秒、js 3 分 41 秒）。
+  - 電路測試讀已 commit 的 `packages/circuits/artifacts/credit.wasm`，不讀 gitignored 的 `build/`；要測新編譯的電路，設 `CIRCUIT_WASM`。
+  - 剩下的警告：actions 目標是 Node 20、已淘汰，不影響結果。之後可升級 `actions/checkout`、`actions/setup-node` 的版本。
