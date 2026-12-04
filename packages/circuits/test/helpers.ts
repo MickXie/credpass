@@ -1,13 +1,24 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import * as snarkjs from "snarkjs";
 import { DAY, type AttestationPlain, randomSalt } from "@credpass/score-spec";
 import { paths } from "../scripts/paths.js";
 import type { CircuitInput } from "../src/input.js";
 
+/**
+ * Test the committed, deployed circuit (artifacts/), not the gitignored build/ output, so CI
+ * exercises the same wasm the frontend and verifier use. Override with CIRCUIT_WASM to test a fresh build.
+ */
+export const WASM = process.env.CIRCUIT_WASM ?? resolve(paths.artifacts, "credit.wasm");
+if (!existsSync(WASM)) throw new Error(`circuit wasm not found: ${WASM}`);
+// Load once: a missing/unreadable file must fail loudly, never be counted as a rejected witness.
+const wasmBytes = new Uint8Array(readFileSync(WASM));
+
 /** true iff the witness calculator accepts the input (all `===` / `<==` constraints hold). */
 export async function witnessOk(input: CircuitInput): Promise<boolean> {
   try {
     const wtns = { type: "mem" } as { type: "mem"; data?: Uint8Array };
-    await snarkjs.wtns.calculate(input as never, paths.wasm, wtns);
+    await snarkjs.wtns.calculate(input as never, wasmBytes, wtns);
     return true;
   } catch {
     return false;
