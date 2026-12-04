@@ -30,6 +30,10 @@ $env:Path += ";$env:USERPROFILE\.local\bin;C:\Program Files\Git\cmd"
 - **不要隨便重跑 `trusted-setup`**：會產生新的 zkey 與 verifier，已部署的合約就對不上。若真的要重跑，ptau 需先放到 `packages/circuits/ptau/`（gitignored，75,590,802 bytes，下載很慢，用 `curl.exe -L -C -` 續傳）。
 - 新的 fixture：`pnpm --filter @credpass/circuits fixture`（用 artifacts 之前的 build/ 路徑；若 build/ 不存在先 `pnpm --filter @credpass/circuits compile` 並把 `paths.ts` 的 `zkeyFinal` 改指 `artifacts/credit_final.zkey`）。
 
+## 3.0 端對端腳本（已完成）
+- `scripts/e2e.ts`：`pnpm --filter @credpass/scripts e2e:local`（自動起 anvil、部署、跑完整 9.3 流程，寫 `docs/E2E-LOCAL.md`）。
+- **Phase 5 直接用同一支**：`.env` 填好金鑰（見 `.env.example`，含 `HOLDER2_ALT_PRIVATE_KEY`）後 `pnpm --filter @credpass/scripts e2e:testnet` → 寫 `deployments/me-testnet.json` 與 `docs/EVIDENCE.md`。測試網會由 deployer 自動轉 MEC 給示範帳號；違約那步會真的等 5 分鐘。尚未在測試網跑過，可能需要調整 gas（forge 已加 `--legacy --slow`；viem 端若 `eth_maxPriorityFeePerGas` 不支援，要在 `writeContract` 加 `type: "legacy"`）。
+
 ## 3.1 立即要做的（依序）
 1. Phase 3 剩餘：Indexer、Vault 取件簽章、Dockerfile（見下）。
 2. Phase 4 前端：用 `packages/circuits/artifacts/credit.wasm` + `credit_final.zkey`；在瀏覽器量證明時間 10 次中位數（G6）。

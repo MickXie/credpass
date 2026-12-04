@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./input": "./src/input.ts",
+    "./artifacts/*": "./artifacts/*"
+  },
   "scripts": {
     "compile": "tsx scripts/compile.ts",
     "trusted-setup": "tsx scripts/setup.ts",

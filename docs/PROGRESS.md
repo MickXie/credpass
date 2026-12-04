@@ -32,7 +32,15 @@
 - [x] Registrar（錢包簽訊息驗證 → ME ID 查詢 → EIP-712 Bind 簽章）、Issuer helper、Vault（只存密文）、RPC Proxy（白名單），11 個測試通過
 - [ ] ME ID 真實查詢（SDK 已下架，D-011）
 - [ ] Indexer、Vault 取件簽章驗證、合約↔後端 EIP-712 整合測試、Docker
-## Phase 4：前端 — 未開始
+## Phase 4：前端 — 進行中
+- [x] **本機端對端腳本（真證明）**：`pnpm --filter @credpass/scripts e2e:local` → 39/39 步驟符合預期（`docs/E2E-LOCAL.md`）
+  - Alice：4 筆正面紀錄（持有者端分數 86）→ 證明 ≥80 → 抵押 5 借 10（不證明需 15）→ 還款 → 分數 102 → 再借
+  - 重放已用過的 context → `BadContext`
+  - Bob：分數 70 → 證明 ≥60 → 100% 抵押借款 → 違約 → 分數 22 → 電路無法產生 ≥60 證明
+  - Bob 新錢包綁到同一 ME ID，繼承 4 筆紀錄；拿違約前的「乾淨」歷史做證明 → 鏈上 `InvalidProof`
+  - Node 產生證明 4 次中位數 733 ms
+- [ ] `/me` `/issuer` `/lend` 三頁、Web Worker 證明、瀏覽器證明時間
+- [ ] Playwright E2E
 ## Phase 5：ME 測試網部署（M1）— 未開始
 ## Phase 6：評測與加分（M2）— 未開始
 ## Phase 7：文件與展示 — 未開始
