@@ -72,6 +72,16 @@ describe("poseidon / accumulator", () => {
     );
   });
 
+  it("poseidon-lite matches circomlibjs on 200 random inputs", async () => {
+    const { buildPoseidon } = await import("circomlibjs");
+    const ref = (await buildPoseidon()) as ((x: bigint[]) => Uint8Array) & { F: { toObject(x: Uint8Array): bigint } };
+    for (let i = 0; i < 100; i++) {
+      const a = randomSalt(), b = randomSalt(), c = randomSalt();
+      expect(await poseidon([a, b])).toBe(ref.F.toObject(ref([a, b])));
+      expect(await poseidon([a, b, c])).toBe(ref.F.toObject(ref([a, b, c])));
+    }
+  });
+
   it("empty accumulator is 0 and order matters", async () => {
     expect(await accumulatorOf([])).toBe(0n);
     const a = { kind: 1n, outcome: 1n, salt: 11n, weight: 2n, t: NOW };

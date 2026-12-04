@@ -75,13 +75,16 @@ importers:
       '@noble/hashes':
         specifier: ^1.5.0
         version: 1.8.0
-      circomlibjs:
-        specifier: ^0.1.7
-        version: 0.1.7
+      poseidon-lite:
+        specifier: 0.3.0
+        version: 0.3.0
     devDependencies:
       '@types/node':
         specifier: ^20.14.0
         version: 20.19.43
+      circomlibjs:
+        specifier: 0.1.7
+        version: 0.1.7
       tsx:
         specifier: ^4.19.0
         version: 4.23.15
@@ -1093,6 +1096,9 @@ packages:
   pino@10.4.0:
     resolution: {integrity: sha512-bk1ZMTwG/Vymx+zPoa28MhNzucFvXJWp3csrSuxuHPSMeUettaCoQ5Jvg07mtC4JGNpcfTwz41oVCnNgBK9+vA==}
     hasBin: true
+
+  poseidon-lite@0.3.0:
+    resolution: {integrity: sha512-ilJj4MIve4uBEG7SrtPqUUNkvpJ/pLVbndxa0WvebcQqeIhe+h72JR4g0EvwchUzm9sOQDlOjiDNmRAgxNZl4A==}
 
   poseidon-solidity@0.0.5:
     resolution: {integrity: sha512-NzrvSwHzvZgT4hvg2GyGqeR+UOU/eLSEt4wAoXEua+VaR7NTKKwx1X9bPlh1VMBEVEno+IWvkRBbidFGzTeAqQ==}
@@ -2396,6 +2402,8 @@ snapshots:
       safe-stable-stringify: 2.5.0
       sonic-boom: 4.2.1
       thread-stream: 4.2.1
+
+  poseidon-lite@0.3.0: {}
 
   poseidon-solidity@0.0.5: {}
 
