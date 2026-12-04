@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { privateKeyToAccount } from "viem/accounts";
@@ -12,7 +14,11 @@ export interface AppConfig {
   meId: MeIdProvider;
   /** Reads IdentityRegistry.nonces(account) from chain. */
   readNonce: (account: `0x${string}`) => Promise<bigint>;
+  /** Reads IdentityRegistry.meIdKeyOf(account); used to authorise pubkey registration. */
+  readMeIdKey?: (account: `0x${string}`) => Promise<bigint>;
   rpcUrl: string;
+  /** Optional JSON file to persist vault items and holder public keys across restarts. */
+  dataFile?: string;
   /** Bind authorisation lifetime in seconds. */
   bindTtl?: number;
   /** Max age of the signed bind request (replay window). */
@@ -44,6 +50,10 @@ export function bindRequestMessage(evmAddress: string, issuedAt: number): string
   return `CredPass: request ME ID binding\naddress: ${getAddress(evmAddress)}\nissuedAt: ${issuedAt}`;
 }
 
+export function pubkeyMessage(meIdKey: string, pubkey: string): string {
+  return `CredPass: register record encryption key\nmeIdKey: ${meIdKey}\npubkey: ${pubkey}`;
+}
+
 export interface VaultItem {
   id: number;
   meIdKey: string;
@@ -57,7 +67,16 @@ export function buildApp(cfg: AppConfig): FastifyInstance {
   app.register(cors, { origin: true });
   const registrar = privateKeyToAccount(cfg.registrarPrivateKey);
   const now = cfg.now ?? (() => Math.floor(Date.now() / 1000));
-  const vault: VaultItem[] = [];
+  const store: { vault: VaultItem[]; pubkeys: Record<string, string> } =
+    cfg.dataFile && existsSync(cfg.dataFile)
+      ? JSON.parse(readFileSync(cfg.dataFile, "utf8"))
+      : { vault: [], pubkeys: {} };
+  const vault = store.vault;
+  const persist = () => {
+    if (!cfg.dataFile) return;
+    mkdirSync(dirname(cfg.dataFile), { recursive: true });
+    writeFileSync(cfg.dataFile, JSON.stringify(store));
+  };
 
   app.get("/health", async () => ({ ok: true, registrar: registrar.address, meIdProvider: cfg.meId.name }));
 
@@ -122,7 +141,32 @@ export function buildApp(cfg: AppConfig): FastifyInstance {
       return reply.code(400).send({ error: "meIdKey, from, ciphertext (<=16KB) required" });
     const item: VaultItem = { id: vault.length + 1, meIdKey, from: getAddress(from), ciphertext, createdAt: now() };
     vault.push(item);
+    persist();
     return { id: item.id };
+  });
+
+  // Holder encryption public key (ECDH P-256, base64 raw). Issuers encrypt record plaintext to it.
+  // Registration must be signed by an address bound to that meIdKey (checked on chain by caller-provided reader).
+  app.post<{ Body: { meIdKey?: string; pubkey?: string; address?: string; signature?: Hex } }>(
+    "/vault/pubkey",
+    async (req, reply) => {
+      const { meIdKey, pubkey, address, signature } = req.body ?? {};
+      if (!meIdKey || !/^\d+$/.test(meIdKey) || !pubkey || pubkey.length > 200 || !address || !isAddress(address) || !signature)
+        return reply.code(400).send({ error: "meIdKey, pubkey, address, signature required" });
+      const ok = await verifyMessage({ address, message: pubkeyMessage(meIdKey, pubkey), signature });
+      if (!ok) return reply.code(401).send({ error: "bad signature" });
+      if (cfg.readMeIdKey && (await cfg.readMeIdKey(getAddress(address))) !== BigInt(meIdKey))
+        return reply.code(403).send({ error: "address is not bound to this meIdKey" });
+      store.pubkeys[meIdKey] = pubkey;
+      persist();
+      return { ok: true };
+    },
+  );
+
+  app.get<{ Querystring: { meIdKey?: string } }>("/vault/pubkey", async (req, reply) => {
+    const k = req.query.meIdKey;
+    if (!k || !store.pubkeys[k]) return reply.code(404).send({ error: "holder has not registered a key" });
+    return { pubkey: store.pubkeys[k] };
   });
 
   app.get<{ Querystring: { meIdKey?: string } }>("/vault/inbox", async (req, reply) => {

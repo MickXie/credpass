@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { privateKeyToAccount } from "viem/accounts";
 import { recoverTypedDataAddress, type Hex } from "viem";
 import { contentCommitment, meIdKeyFromDid } from "@credpass/score-spec";
-import { buildApp, bindRequestMessage } from "../src/app.js";
+import { buildApp, bindRequestMessage, pubkeyMessage } from "../src/app.js";
 import { MockMeIdProvider, parseAliases } from "../src/meid.js";
 
 // Well-known anvil test keys (public, never used on a real network).
@@ -121,6 +121,35 @@ describe("vault", () => {
     const app = makeApp();
     const res = await app.inject({ method: "POST", url: "/vault/deposit", payload: { meIdKey: "x", from: user.address, ciphertext: "a" } });
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("holder pubkey", () => {
+  const sign = (meIdKey: string, pubkey: string, signer = user) => signer.signMessage({ message: pubkeyMessage(meIdKey, pubkey) });
+
+  it("registers a key only for an address bound to that meIdKey", async () => {
+    const app = makeApp({ readMeIdKey: async (a) => (a === user.address ? 111n : 0n) });
+    const ok = await app.inject({
+      method: "POST",
+      url: "/vault/pubkey",
+      payload: { meIdKey: "111", pubkey: "AAA", address: user.address, signature: await sign("111", "AAA") },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect((await app.inject({ method: "GET", url: "/vault/pubkey?meIdKey=111" })).json().pubkey).toBe("AAA");
+
+    const wrongKey = await app.inject({
+      method: "POST",
+      url: "/vault/pubkey",
+      payload: { meIdKey: "222", pubkey: "BBB", address: user.address, signature: await sign("222", "BBB") },
+    });
+    expect(wrongKey.statusCode).toBe(403);
+    const badSig = await app.inject({
+      method: "POST",
+      url: "/vault/pubkey",
+      payload: { meIdKey: "111", pubkey: "CCC", address: user.address, signature: await sign("111", "CCC", other) },
+    });
+    expect(badSig.statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/vault/pubkey?meIdKey=999" })).statusCode).toBe(404);
   });
 });
 

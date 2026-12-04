@@ -8,7 +8,10 @@ const rpcUrl = process.env.ME_RPC_URL ?? "http://127.0.0.1:8545";
 const deployments = JSON.parse(readFileSync(process.env.DEPLOYMENTS_FILE ?? "../../deployments/local.json", "utf8"));
 const client = createPublicClient({ transport: http(rpcUrl) });
 const chainId = await client.getChainId();
-const identityAbi = parseAbi(["function nonces(address) view returns (uint256)"]);
+const identityAbi = parseAbi([
+  "function nonces(address) view returns (uint256)",
+  "function meIdKeyOf(address) view returns (uint256)",
+]);
 
 const meId =
   process.env.MEID_PROVIDER === "sdk" ? new SdkMeIdProvider() : new MockMeIdProvider(parseAliases(process.env.MEID_ALIASES));
@@ -21,6 +24,9 @@ const app = buildApp({
   rpcUrl,
   readNonce: (account) =>
     client.readContract({ address: deployments.IdentityRegistry, abi: identityAbi, functionName: "nonces", args: [account] }),
+  readMeIdKey: (account) =>
+    client.readContract({ address: deployments.IdentityRegistry, abi: identityAbi, functionName: "meIdKeyOf", args: [account] }),
+  dataFile: process.env.BACKEND_DATA_FILE ?? "data/store.json",
 });
 
 const port = Number(process.env.BACKEND_PORT ?? 8787);
