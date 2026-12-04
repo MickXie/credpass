@@ -20,8 +20,18 @@
 - [x] PLAN 4.7 安全檢查清單逐項有測試（`docs/SECURITY.md`）
 - [x] 本機 anvil 部署腳本 `script/Deploy.s.sol` 可跑（`PROOF_BACKEND=mock`）
 
-## Phase 2：零知識電路 — 未開始
-## Phase 3：後端 — 未開始
+## Phase 2：零知識電路 — 進行中
+- [x] `credit.circom`（N=32）：35,435 條約束（`--O2`）、166 個輸入（6 公開 + 160 私密）
+- [x] G4：電路 vs JS 參考實作 **1000 / 1000** 一致（`packages/circuits/reports/g4.json`，其中 191 組分數為負）
+- [x] G3：16 類竄改 × 20 組 = **320 / 320** 被拒，且每組未竄改的基準皆被接受（`reports/g3.json`）
+- [ ] Trusted setup（等 ptau 下載完成，D-010）→ `Groth16Verifier.sol`
+- [ ] 真證明 fixture + `Groth16.t.sol` 鏈上驗證
+- [ ] `docs/ZK.md`
+
+## Phase 3：後端 — 進行中
+- [x] Registrar（錢包簽訊息驗證 → ME ID 查詢 → EIP-712 Bind 簽章）、Issuer helper、Vault（只存密文）、RPC Proxy（白名單），11 個測試通過
+- [ ] ME ID 真實查詢（SDK 已下架，D-011）
+- [ ] Indexer、Vault 取件簽章驗證、合約↔後端 EIP-712 整合測試、Docker
 ## Phase 4：前端 — 未開始
 ## Phase 5：ME 測試網部署（M1）— 未開始
 ## Phase 6：評測與加分（M2）— 未開始
