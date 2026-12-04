@@ -38,7 +38,8 @@ $env:Path += ";$env:USERPROFILE\.local\bin;C:\Program Files\Git\cmd"
 7. 更新 PROGRESS（Phase 2 完成），commit。
 
 ## 4. 之後的 Phase
-- **Phase 3 剩下**：Indexer（事件索引；目前未做，可用 viem `getLogs` + JSON 檔，避免 SQLite native build）、Vault 取件改成錢包簽章驗證（目前 inbox 只回密文、無驗證）、**合約 ↔ 後端 EIP-712 整合測試**（在 anvil 部署 IdentityRegistry，用後端簽章實際 `bind` 成功；目前只驗證 recover 出 registrar 地址）、Dockerfile / docker-compose。
+- **Phase 3 剩下**：Indexer（事件索引；目前未做，可用 viem `getLogs` + JSON 檔，避免 SQLite native build）、Vault 取件改成錢包簽章驗證（目前 inbox 只回密文、無驗證）、Dockerfile / docker-compose。合約 ↔ 後端 EIP-712 整合測試已完成（`packages/backend/test/bind.integration.test.ts`，自動起 anvil）。
+- 部署到測試網前：forge 警告 metadata 含本機絕對路徑；考慮在 `foundry.toml` 設 `cbor_metadata = false` 或 `bytecode_hash = "none"` 後再部署 / 驗證合約。
 - **Phase 4 前端**：Vite + React + viem；`/me` `/issuer` `/lend`；Web Worker 跑 `snarkjs.groth16.fullProve`（可重用 `packages/circuits/src/input.ts` 的 `buildInput`）；持有者紀錄存 IndexedDB；借貸池紀錄的明文可從 `PoolAttested` 事件重建（D-007）。
 - **Phase 5**：需要有測試 MEC 的私鑰；`forge script script/Deploy.s.sol --rpc-url $ME_RPC_URL --broadcast --legacy`（gasPrice 7 wei，可能要 `--legacy`；先試）；`PROOF_BACKEND=groth16`。
 
