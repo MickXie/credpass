@@ -53,7 +53,21 @@
 - `uint256[8] proof = [a0, a1, b00, b01, b10, b11, c0, c1]`，與 snarkjs `exportSolidityCallData` 輸出的順序相同（b 已是 verifier 期望的交換順序）。
 - `threshold ≤ 2^32 − 1`；`|now − block.timestamp| ≤ 600`。
 
+## D-010 Powers of Tau 改用 PSE Perpetual Powers of Tau（`ppot_0080_16.ptau`）
+- PLAN 指定的 Hermez `powersOfTau28_hez_final_16.ptau`：兩個官方位置（`storage.googleapis.com/zkevm/ptau/`、`hermez.s3-eu-west-1.amazonaws.com`）2026-12-04 實測皆回 **403**。
+- 改用 PSE 的 Perpetual Powers of Tau 第 80 次貢獻、2^16 版本：`https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_16.ptau`（75,590,802 bytes）。這是 Hermez 儀式的延續（同一條貢獻鏈、更多參與者）。
+- 電路 `--O2` 後 35,435 條約束 < 2^16，2^16 即足夠。
+- 下載很慢（本機約 30 KB/s）：用 `curl.exe -L -C - -o packages/circuits/ptau/ppot_0080_16.ptau <url>` 可續傳；`setup.ts` 會檢查檔案大小。
+
+## D-011 `meta-earth-js-sdk` 已從 npm 下架
+- `npm view meta-earth-js-sdk` → `E404 Unpublished on 2026-02-12`。網路搜尋也找不到公開的 JS SDK 或 `getMeIdByAddress` 的文件。
+- **決策**：Registrar 透過 `MeIdProvider` 介面查 ME ID（`packages/backend/src/meid.ts`）。
+  - `MEID_PROVIDER=mock`（預設）：每個地址都有 ME ID（DID = `did:me:mock:<addr>`），`MEID_ALIASES` 可把多個地址指到同一個 DID，用來示範換錢包。
+  - `MEID_PROVIDER=sdk`：**尚未實作**，需要隊伍向主辦方取得官方 SDK（或 ME ID 查詢 API）後填入 `SdkMeIdProvider`。
+- 影響：M1 的硬性要求是「核心功能運行在 ME Network」，合約部署在 chain 400 即滿足；但 PLAN 0.2「ME 應用 25%」需要真實 ME ID 查詢，**這是目前最大的外部阻塞**。
+
 ## 待決（Phase 0 尚未完成的項目，需要隊員帳號 / 測試幣）
+- [ ] **ME ID SDK 來源**（D-011）：向主辦方 / Meta Earth 團隊取得。
 - [ ] **測試網 MEC**：需要有餘額的部署者帳號才能部署 Hello 合約與確認 MEC 在 EVM 中的小數位數（預期 18）。
 - [ ] **ME ID 查詢**：以隊員真實帳號測 `meta-earth-js-sdk` 的 `getMeIdByAddress`、`getMeIdBySubAccount`、`bindSubAccount` 回傳格式。
 - [ ] **MetaMask**：自訂網路 chain 400 是否可簽交易（需要瀏覽器 + 有餘額的帳號）。

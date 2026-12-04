@@ -1,0 +1,28 @@
+import "dotenv/config";
+import { readFileSync } from "node:fs";
+import { createPublicClient, http, parseAbi, type Hex } from "viem";
+import { buildApp } from "./app.js";
+import { MockMeIdProvider, SdkMeIdProvider, parseAliases } from "./meid.js";
+
+const rpcUrl = process.env.ME_RPC_URL ?? "http://127.0.0.1:8545";
+const deployments = JSON.parse(readFileSync(process.env.DEPLOYMENTS_FILE ?? "../../deployments/local.json", "utf8"));
+const client = createPublicClient({ transport: http(rpcUrl) });
+const chainId = await client.getChainId();
+const identityAbi = parseAbi(["function nonces(address) view returns (uint256)"]);
+
+const meId =
+  process.env.MEID_PROVIDER === "sdk" ? new SdkMeIdProvider() : new MockMeIdProvider(parseAliases(process.env.MEID_ALIASES));
+
+const app = buildApp({
+  registrarPrivateKey: process.env.REGISTRAR_PRIVATE_KEY as Hex,
+  chainId,
+  identityRegistry: deployments.IdentityRegistry,
+  meId,
+  rpcUrl,
+  readNonce: (account) =>
+    client.readContract({ address: deployments.IdentityRegistry, abi: identityAbi, functionName: "nonces", args: [account] }),
+});
+
+const port = Number(process.env.BACKEND_PORT ?? 8787);
+await app.listen({ port, host: "0.0.0.0" });
+console.log(`CredPass backend on :${port} (chain ${chainId}, ME ID provider: ${meId.name})`);

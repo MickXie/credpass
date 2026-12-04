@@ -14,6 +14,7 @@ import { paths } from "./paths.js";
 
 const PTAU_NAME = "ppot_0080_16.ptau";
 const PTAU_URL = `https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/${PTAU_NAME}`;
+const PTAU_BYTES = 75590802;
 const ptau = resolve(paths.ptauDir, PTAU_NAME);
 
 const snarkjsBin = resolve(paths.root, "node_modules/snarkjs/build/cli.cjs");
@@ -34,6 +35,10 @@ async function main() {
   mkdirSync(paths.artifacts, { recursive: true });
   mkdirSync(dirname(paths.verifierSol), { recursive: true });
 
+  // Slow links: prefer `curl.exe -L -C - -o ptau/<name> <url>` (resumable) before running this.
+  if (existsSync(ptau) && statSync(ptau).size !== PTAU_BYTES) {
+    throw new Error(`${ptau} is incomplete (${statSync(ptau).size}/${PTAU_BYTES} bytes); resume the download`);
+  }
   if (!existsSync(ptau)) {
     console.log(`downloading ${PTAU_URL}`);
     const res = await fetch(PTAU_URL);
