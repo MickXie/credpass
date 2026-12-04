@@ -1,4 +1,4 @@
-# 交接文件（HANDOFF）— 給下一個接手的 AI agent
+﻿# 交接文件（HANDOFF）— 給下一個接手的 AI agent
 
 > 最後更新：2026-12-05。Phase 0–2 完成（真 Groth16 證明已在本機鏈上驗證），Phase 3 後端核心完成，下一步 Phase 3 收尾 + Phase 4 前端。
 > **每個 agent 在 token / context 快用完前都要更新這份文件並 commit。**
@@ -23,7 +23,7 @@ $env:Path += ";$env:USERPROFILE\.local\bin;C:\Program Files\Git\cmd"
 | score-spec | `pnpm --filter @credpass/score-spec test` | 11 pass |
 | contracts | `cd packages/contracts; forge test` | 75 pass（含真 Groth16 證明 4 個） |
 | circuits | `pnpm --filter @credpass/circuits test` | G4 1000/1000、G3 320/320（約 3.5 分鐘） |
-| backend | `pnpm --filter @credpass/backend test` | 11 pass |
+| backend | `pnpm --filter @credpass/backend test` | 12 pass（含 anvil 上的 bind 整合測試） |
 
 ## 3. Phase 2 已完成（2026-12-05）
 - zkey / wasm / vkey 已 commit 在 `packages/circuits/artifacts/`，verifier 在 `packages/contracts/src/generated/Groth16Verifier.sol`，細節見 `docs/ZK.md`。
