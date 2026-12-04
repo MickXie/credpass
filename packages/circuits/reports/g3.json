@@ -1,0 +1,82 @@
+{
+  "omitOneRecordKeepCount": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "omitOneRecordLowerCount": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "omitNegativeRecord": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "swapTwoRecords": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "flipOutcome": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "changeWeight": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "changeTimestamp": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "changeSalt": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "changeKind": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "staleAccumulator": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "futureTimestamp": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "weightOutsideSet": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "outcomeNotBoolean": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "countAboveN": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "thresholdTooHigh": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  },
+  "thresholdOutOfRange": {
+    "cases": 20,
+    "rejected": 20,
+    "baselineAccepted": 20
+  }
+}

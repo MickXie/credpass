@@ -1,0 +1,24 @@
+{
+  "name": "@credpass/circuits",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "tsx scripts/compile.ts",
+    "trusted-setup": "tsx scripts/setup.ts",
+    "build": "tsx scripts/compile.ts && tsx scripts/setup.ts",
+    "test": "vitest run",
+    "fixture": "tsx scripts/make-fixture.ts"
+  },
+  "dependencies": {
+    "@credpass/score-spec": "workspace:*",
+    "circomlib": "^2.0.5",
+    "snarkjs": "0.7.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
