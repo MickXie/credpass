@@ -20,13 +20,13 @@
 - [x] PLAN 4.7 安全檢查清單逐項有測試（`docs/SECURITY.md`）
 - [x] 本機 anvil 部署腳本 `script/Deploy.s.sol` 可跑（`PROOF_BACKEND=mock`）
 
-## Phase 2：零知識電路 — 進行中
+## Phase 2：零知識電路 — 完成（2026-12-05）
 - [x] `credit.circom`（N=32）：35,435 條約束（`--O2`）、166 個輸入（6 公開 + 160 私密）
 - [x] G4：電路 vs JS 參考實作 **1000 / 1000** 一致（`packages/circuits/reports/g4.json`，其中 191 組分數為負）
 - [x] G3：16 類竄改 × 20 組 = **320 / 320** 被拒，且每組未竄改的基準皆被接受（`reports/g3.json`）
-- [ ] Trusted setup（等 ptau 下載完成，D-010）→ `Groth16Verifier.sol`
-- [ ] 真證明 fixture + `Groth16.t.sol` 鏈上驗證
-- [ ] `docs/ZK.md`
+- [x] Trusted setup（PSE ppot 2^16 + 1 次隊內 contribution，`zkey verify` 通過）→ `Groth16Verifier.sol`
+- [x] 真證明 fixture + `Groth16.t.sol` 鏈上驗證 4/4；`forge test` 共 75 pass；核心合約與 Groth16Backend 行覆蓋率 100%
+- [x] `docs/ZK.md`（約束數、雜湊、G3/G4、gas：verifyProof 222,177）
 
 ## Phase 3：後端 — 進行中
 - [x] Registrar（錢包簽訊息驗證 → ME ID 查詢 → EIP-712 Bind 簽章）、Issuer helper、Vault（只存密文）、RPC Proxy（白名單），11 個測試通過

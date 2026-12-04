@@ -1,6 +1,6 @@
 # 交接文件（HANDOFF）— 給下一個接手的 AI agent
 
-> 最後更新：2026-12-04 深夜。Phase 0–1 完成，Phase 2 電路與 G3/G4 測試完成、**trusted setup 等 ptau 下載**，Phase 3 後端核心完成。
+> 最後更新：2026-12-05。Phase 0–2 完成（真 Groth16 證明已在本機鏈上驗證），Phase 3 後端核心完成，下一步 Phase 3 收尾 + Phase 4 前端。
 > **每個 agent 在 token / context 快用完前都要更新這份文件並 commit。**
 
 ## 0. 先讀這些
@@ -21,21 +21,19 @@ $env:Path += ";$env:USERPROFILE\.local\bin;C:\Program Files\Git\cmd"
 | 套件 | 指令 | 結果 |
 | --- | --- | --- |
 | score-spec | `pnpm --filter @credpass/score-spec test` | 11 pass |
-| contracts | `cd packages/contracts; forge test` | 71 pass（**`Groth16.t.sol` 4 個測試在 fixture 產生前會失敗**，見下） |
+| contracts | `cd packages/contracts; forge test` | 75 pass（含真 Groth16 證明 4 個） |
 | circuits | `pnpm --filter @credpass/circuits test` | G4 1000/1000、G3 320/320（約 3.5 分鐘） |
 | backend | `pnpm --filter @credpass/backend test` | 11 pass |
 
-## 3. 立即要做的（依序）
-1. **完成 ptau 下載**：`packages/circuits/ptau/ppot_0080_16.ptau` 應為 75,590,802 bytes。若不足，續傳：
-   ```powershell
-   curl.exe -L -C - --retry 5 -o packages/circuits/ptau/ppot_0080_16.ptau https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_16.ptau
-   ```
-2. `pnpm --filter @credpass/circuits run trusted-setup` → 產生 `build/credit_final.zkey`、`artifacts/verification_key.json`、`artifacts/hashes.json`、`packages/contracts/src/generated/Groth16Verifier.sol`。
-3. `pnpm --filter @credpass/circuits fixture` → `packages/contracts/test/fixtures/groth16_proof.json`（真證明）。
-4. `cd packages/contracts; forge test` → `Groth16.t.sol` 應全過；`forge coverage` 補上 Groth16Backend。
-5. 寫 `docs/ZK.md`：約束數 35,435（`--O2`，wires 35,308）、ptau 來源（D-010）、`artifacts/hashes.json` 的 sha256、G3/G4 結果（`packages/circuits/reports/*.json`）、證明時間（fixture 的 `proveMs`，Node，非瀏覽器）。
-6. **決定 zkey 怎麼散佈**：部署的 verifier 必須對應前端用的 zkey。建議 commit `credit_final.zkey`（看大小，若 > 50MB 改用 Git LFS 或 release asset），否則評審重跑 setup 會得到不同 verifier。
-7. 更新 PROGRESS（Phase 2 完成），commit。
+## 3. Phase 2 已完成（2026-12-05）
+- zkey / wasm / vkey 已 commit 在 `packages/circuits/artifacts/`，verifier 在 `packages/contracts/src/generated/Groth16Verifier.sol`，細節見 `docs/ZK.md`。
+- **不要隨便重跑 `trusted-setup`**：會產生新的 zkey 與 verifier，已部署的合約就對不上。若真的要重跑，ptau 需先放到 `packages/circuits/ptau/`（gitignored，75,590,802 bytes，下載很慢，用 `curl.exe -L -C -` 續傳）。
+- 新的 fixture：`pnpm --filter @credpass/circuits fixture`（用 artifacts 之前的 build/ 路徑；若 build/ 不存在先 `pnpm --filter @credpass/circuits compile` 並把 `paths.ts` 的 `zkeyFinal` 改指 `artifacts/credit_final.zkey`）。
+
+## 3.1 立即要做的（依序）
+1. Phase 3 剩餘：Indexer、Vault 取件簽章、Dockerfile（見下）。
+2. Phase 4 前端：用 `packages/circuits/artifacts/credit.wasm` + `credit_final.zkey`；在瀏覽器量證明時間 10 次中位數（G6）。
+3. Phase 4 E2E：本機 anvil + `PROOF_BACKEND=groth16` 部署 → 綁定 → 簽發 → 證明 → 借款 → 還款 → 違約，用真證明（Node 腳本先做，Playwright 後做）。
 
 ## 4. 之後的 Phase
 - **Phase 3 剩下**：Indexer（事件索引；目前未做，可用 viem `getLogs` + JSON 檔，避免 SQLite native build）、Vault 取件改成錢包簽章驗證（目前 inbox 只回密文、無驗證）、Dockerfile / docker-compose。合約 ↔ 後端 EIP-712 整合測試已完成（`packages/backend/test/bind.integration.test.ts`，自動起 anvil）。

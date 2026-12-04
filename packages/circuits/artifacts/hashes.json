@@ -1,0 +1,27 @@
+{
+  "ptauSource": "https://pse-trusted-setup-ppot.s3.eu-central-1.amazonaws.com/pot28_0080/ppot_0080_16.ptau",
+  "ptau": {
+    "sha256": "ed3622a7c79b0b49aadd134ebbc5b77df8c8c59bccebdfd0d9bf2c1a51561cf9",
+    "bytes": 75590802
+  },
+  "r1cs": {
+    "sha256": "86700ef170a2ad45e1916dbff121fcd1a485913206cc83f8497b91b65619ab69",
+    "bytes": 14019300
+  },
+  "wasm": {
+    "sha256": "731d519fcd996c08c201e7def4819fb2f6231e9be0a02df2c591d3b84964b3a5",
+    "bytes": 2378964
+  },
+  "zkey": {
+    "sha256": "6a8acc7af7ebe19ae8bd0f493437ab4a8b5b18dd8391cdcfc1f6c35deeedb2ab",
+    "bytes": 22869919
+  },
+  "vkey": {
+    "sha256": "33e8e22439f8dabec31e0fb68ba5d660c37952d0ad8d741eb26717b740a45c99",
+    "bytes": 3841
+  },
+  "verifier": {
+    "sha256": "3aeeeb092938342a95dc29e834f162cfc55ffc62e1aa8cdae344359062865041",
+    "bytes": 8997
+  }
+}

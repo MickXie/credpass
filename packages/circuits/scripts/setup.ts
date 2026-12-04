@@ -47,8 +47,13 @@ async function main() {
   }
 
   snarkjs("groth16", "setup", paths.r1cs, ptau, paths.zkey0);
-  const entropy = randomBytes(32).toString("hex");
-  snarkjs("zkey", "contribute", paths.zkey0, paths.zkeyFinal, "--name=CredPass team contribution #1", "-e=" + entropy);
+  // Contribute through the JS API so the entropy ("toxic waste") never appears in logs / argv.
+  const { zKey } = (await import("snarkjs")) as unknown as {
+    zKey: { contribute(a: string, b: string, name: string, entropy: string): Promise<Uint8Array> };
+  };
+  console.log("$ snarkjs zkey contribute (JS API, entropy not logged)");
+  const hash = await zKey.contribute(paths.zkey0, paths.zkeyFinal, "CredPass team contribution #1", randomBytes(64).toString("hex"));
+  console.log("contribution hash:", Buffer.from(hash).toString("hex"));
   snarkjs("zkey", "verify", paths.r1cs, ptau, paths.zkeyFinal);
   snarkjs("zkey", "export", "verificationkey", paths.zkeyFinal, paths.vkey);
   snarkjs("zkey", "export", "solidityverifier", paths.zkeyFinal, paths.verifierSol);
@@ -64,7 +69,11 @@ async function main() {
   console.table(out);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// snarkjs worker threads keep the event loop alive, so exit explicitly.
+main().then(
+  () => process.exit(0),
+  (e) => {
+    console.error(e);
+    process.exit(1);
+  },
+);
