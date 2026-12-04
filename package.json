@@ -1,0 +1,16 @@
+{
+  "name": "credpass",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CredPass: ME ID-bound, privacy-preserving credit passport on ME Network",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "test:contracts": "cd packages/contracts && forge test",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint"
+  }
+}

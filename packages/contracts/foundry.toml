@@ -1,0 +1,31 @@
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+script = "script"
+libs = ["../../lib", "node_modules"]
+solc_version = "0.8.24"
+# ME EVM (chain 400) rejects PUSH0 / Cancun opcodes (see docs/DECISIONS.md D-003)
+evm_version = "paris"
+optimizer = true
+optimizer_runs = 200
+via_ir = false
+fs_permissions = [{ access = "read-write", path = "../../deployments" }, { access = "read", path = "./" }]
+
+remappings = [
+  "forge-std/=../../lib/forge-std/src/",
+  "@openzeppelin/contracts/=../../lib/openzeppelin-contracts/contracts/",
+  "poseidon-solidity/=node_modules/poseidon-solidity/",
+]
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 64
+depth = 32
+fail_on_revert = false
+
+[rpc_endpoints]
+me_testnet = "${ME_RPC_URL}"
+local = "http://127.0.0.1:8545"

@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+lcov.info
+
+# Foundry
+packages/contracts/out/
+packages/contracts/cache/
+packages/contracts/broadcast/*/31337/
+packages/contracts/broadcast/**/dry-run/
+
+# Circuits: large build artifacts (keep final verifier, vkey, zkey hash in docs)
+packages/circuits/build/
+packages/circuits/ptau/
+*.ptau
+
+# Backend data
+packages/backend/data/
+*.sqlite
+
+# local deploy output
+deployments/local.json

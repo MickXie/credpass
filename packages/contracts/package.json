@@ -1,0 +1,12 @@
+{
+  "name": "@credpass/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "forge build",
+    "test:forge": "forge test -vv"
+  },
+  "dependencies": {
+    "poseidon-solidity": "^0.0.5"
+  }
+}
