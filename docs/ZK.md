@@ -62,7 +62,9 @@ G3 類別：omitOneRecordKeepCount、omitOneRecordLowerCount、omitNegativeRecor
 
 | 項目 | 值 | 備註 |
 | --- | --- | --- |
-| 證明產生（Node，非瀏覽器） | 1,483 ms | `make-fixture.ts` 單次；**瀏覽器 10 次中位數待 Phase 4 量測** |
+| 證明產生（Node，非瀏覽器） | 1,483 ms | `make-fixture.ts` 單次 |
+| 證明產生（Node，e2e 腳本） | 中位數 733 ms（4 次） | `docs/E2E-LOCAL.md` |
+| **證明產生（瀏覽器 Web Worker）** | **中位數 717.5 ms（10 次）** | 2026-12-05，Claude 桌面版內建 Chromium 156、32 邏輯核心的桌機；原始值 842, 750, 739, 735, 718, 713, 717, 713, 710, 709 ms（`localStorage["credpass:proofTimes"]`）；每次都經 `/lend` 真實流程並在鏈上驗證通過。**筆電數據尚未量測**（PLAN G6 門檻：筆電 < 10 秒） |
 | `Groth16Verifier.verifyProof` gas | 222,177 | forge gas report，本機 EVM |
 | `CreditProofVerifier.verifyCredit` gas | 241,404 | 含讀取 acc/count 與時間檢查 |
 | 無效 proof（點不在曲線上） | 消耗轉發的全部 gas（本機測到約 10.2 億） | BN254 預編譯失敗時的 EVM 行為；只有送出無效證明的人付費，ME 區塊 gasLimit 為 2^32−1 |

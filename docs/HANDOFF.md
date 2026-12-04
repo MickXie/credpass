@@ -1,6 +1,6 @@
 ﻿# 交接文件（HANDOFF）— 給下一個接手的 AI agent
 
-> 最後更新：2026-12-05。Phase 0–2 完成（真 Groth16 證明已在本機鏈上驗證），Phase 3 後端核心完成，下一步 Phase 3 收尾 + Phase 4 前端。
+> 最後更新：2026-12-05。Phase 0–2 完成；Phase 3 後端核心完成；Phase 4 前端三頁完成並在瀏覽器走完整流程（證明中位數 717.5 ms）。下一步：Playwright、Phase 3 收尾、Phase 6/7。
 > **每個 agent 在 token / context 快用完前都要更新這份文件並 commit。**
 
 ## 0. 先讀這些
@@ -34,10 +34,20 @@ $env:Path += ";$env:USERPROFILE\.local\bin;C:\Program Files\Git\cmd"
 - `scripts/e2e.ts`：`pnpm --filter @credpass/scripts e2e:local`（自動起 anvil、部署、跑完整 9.3 流程，寫 `docs/E2E-LOCAL.md`）。
 - **Phase 5 直接用同一支**：`.env` 填好金鑰（見 `.env.example`，含 `HOLDER2_ALT_PRIVATE_KEY`）後 `pnpm --filter @credpass/scripts e2e:testnet` → 寫 `deployments/me-testnet.json` 與 `docs/EVIDENCE.md`。測試網會由 deployer 自動轉 MEC 給示範帳號；違約那步會真的等 5 分鐘。尚未在測試網跑過，可能需要調整 gas（forge 已加 `--legacy --slow`；viem 端若 `eth_maxPriorityFeePerGas` 不支援，要在 `writeContract` 加 `type: "legacy"`）。
 
+## 3.0.1 前端（已完成，2026-12-05）
+- 啟動：在 Claude 桌面版用 `preview_start` 的 `credpass-stack` 再 `credpass-frontend`（設定在 `C:\Users\mickx\Desktop\.claude\launch.json`，那份才是 session 實際讀的；repo 內 `.claude/launch.json` 是給以 repo 為工作目錄時用）。
+  手動：`pnpm --filter @credpass/scripts dev:stack`，另開 `pnpm --filter @credpass/frontend dev` → http://localhost:5174
+- `dev-stack` 每次重啟都是全新 anvil 鏈；瀏覽器 localStorage 裡的持有者私鑰（ECDH）會留著，但後端 `vault` 的 pubkey 是記憶體/JSON，重啟後需重新綁定。
+- 右上角選 demo 帳號（anvil 金鑰，存在 sessionStorage）；選單順序：管理員、房東、學會、接案平台、小明、阿華、阿華的新錢包（後端 mock 把新錢包對應到阿華的 DID）。
+- 快轉時間測違約：`cast rpc --rpc-url http://127.0.0.1:8545 evm_increaseTime 301; cast rpc --rpc-url http://127.0.0.1:8545 evm_mine`
+- 已知：Windows 上 Vite 檔案監看偶爾漏掉變更 → 重啟 `credpass-frontend`。
+
 ## 3.1 立即要做的（依序）
-1. Phase 3 剩餘：Indexer、Vault 取件簽章、Dockerfile（見下）。
-2. Phase 4 前端：用 `packages/circuits/artifacts/credit.wasm` + `credit_final.zkey`；在瀏覽器量證明時間 10 次中位數（G6）。
-3. Phase 4 E2E：本機 anvil + `PROOF_BACKEND=groth16` 部署 → 綁定 → 簽發 → 證明 → 借款 → 還款 → 違約，用真證明（Node 腳本先做，Playwright 後做）。
+1. Phase 4 收尾：Playwright E2E（可參考瀏覽器內的自動點擊流程：選帳號 → 綁定 → 申請 → 核准 → 簽發 → 證明借款 → 還款 → 違約 → 新錢包）。
+2. Phase 3 剩餘：Indexer、Vault 取件簽章、Dockerfile（見下）。
+3. Phase 6：Sybil 模擬（§9.4）、`EVALUATION.md`、更正流程與停權/沒收 UI、Demo Day QR 頁。
+4. Phase 7：作品說明書、`DEMO.md`、README。
+5. Phase 5（有測試 MEC 私鑰才能做）：`e2e:testnet`。
 
 ## 4. 之後的 Phase
 - **Phase 3 剩下**：Indexer（事件索引；目前未做，可用 viem `getLogs` + JSON 檔，避免 SQLite native build）、Vault 取件改成錢包簽章驗證（目前 inbox 只回密文、無驗證）、Dockerfile / docker-compose。合約 ↔ 後端 EIP-712 整合測試已完成（`packages/backend/test/bind.integration.test.ts`，自動起 anvil）。

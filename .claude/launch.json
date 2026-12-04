@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "credpass-stack",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@credpass/scripts", "dev:stack"],
+      "port": 8787
+    },
+    {
+      "name": "credpass-frontend",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@credpass/frontend", "dev"],
+      "port": 5174
+    }
+  ]
+}

@@ -25,3 +25,8 @@ packages/backend/data/
 
 # local deploy output
 deployments/local.json
+
+# frontend generated assets
+packages/frontend/public/zk/
+packages/frontend/public/deployments.json
+packages/frontend/src/generated/

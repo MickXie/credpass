@@ -39,8 +39,15 @@
   - Bob：分數 70 → 證明 ≥60 → 100% 抵押借款 → 違約 → 分數 22 → 電路無法產生 ≥60 證明
   - Bob 新錢包綁到同一 ME ID，繼承 4 筆紀錄；拿違約前的「乾淨」歷史做證明 → 鏈上 `InvalidProof`
   - Node 產生證明 4 次中位數 733 ms
-- [ ] `/me` `/issuer` `/lend` 三頁、Web Worker 證明、瀏覽器證明時間
+- [x] `packages/frontend`（Vite + React + viem）：`/me` `/issuer` `/lend` 三頁、Web Worker 證明、ECDH/AES-GCM 加密收件匣（2026-12-05）
+  - 本機一鍵：`credpass-stack`（anvil + Groth16 部署 + 後端 :8787）+ `credpass-frontend`（:5174）
+  - 已在瀏覽器實際點完：小明綁定 → 房東 / 學會綁定並申請 → 管理員核准（等級 3 / 2）→ 簽發 3 筆並加密投遞 → 持有者端解密、分數 90
+    → 出示證明以 50% 抵押借款 → 還款（借貸池寫入正面紀錄）× 10 輪 → 阿華無證明 150% 借款 → 快轉逾期 → 標記違約
+    → 阿華新錢包綁同一 ME ID，看到違約負面紀錄、分數 2
+  - **瀏覽器證明時間 10 次中位數 717.5 ms**（32 核桌機；見 `docs/ZK.md` §4；筆電待量）
+  - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
 - [ ] Playwright E2E
+- [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
 ## Phase 5：ME 測試網部署（M1）— 未開始
 ## Phase 6：評測與加分（M2）— 未開始
 ## Phase 7：文件與展示 — 未開始

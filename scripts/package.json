@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "e2e:local": "tsx e2e.ts --local",
-    "e2e:testnet": "tsx e2e.ts --testnet"
+    "e2e:testnet": "tsx e2e.ts --testnet",
+    "dev:stack": "tsx dev-stack.ts"
   },
   "dependencies": {
     "@credpass/backend": "workspace:*",
