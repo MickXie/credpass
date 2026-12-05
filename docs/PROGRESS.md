@@ -48,7 +48,12 @@
   - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
 - [ ] Playwright E2E
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
-## Phase 5：ME 測試網部署（M1）— 未開始
+## Phase 5：ME 測試網部署（M1）— 準備中（2026-12-05，第 2 位 agent）
+- [x] `foundry.toml` 加 `bytecode_hash = "none"`：`CredLendPool` deployedBytecode 已不含 IPFS metadata 標記（結尾只剩 solc 0.8.24 的 CBOR），`forge test` 仍 75 pass
+- [x] 修正全新 clone 無法部署：`deployments/` 不存在時 `fs_permissions` 會拒絕 `vm.writeJson`，`e2e:local` 失敗。加 `deployments/.gitkeep` 後 `e2e:local` 39/39 步驟符合預期（35 ✅ + 4 個預期的拒絕）
+- [x] macOS（Apple Silicon、Node 25.8.2、pnpm 9.15.9、forge 1.10.1）重跑全部驗證：score-spec 12 pass、contracts 75 pass、backend 13 pass、circuits（`G4_CASES=50 G3_CASES=2`）2 pass、frontend `tsc` + `vite build` 無錯誤
+- [ ] 部署者私鑰：使用者有 ME ID 錢包，建議另開部署專用錢包（`cast wallet new`）並從 ME 錢包轉測試 MEC 過去，尚未完成
+- [ ] `e2e:testnet` 實際部署、`deployments/me-testnet.json`、`docs/EVIDENCE.md`
 ## Phase 6：評測與加分（M2）— 未開始
 ## Phase 7：文件與展示 — 進行中（2026-12-05）
 - [x] `README.md`：問題、累加器設計、架構、實測數字（附出處）、快速開始、信任假設與限制

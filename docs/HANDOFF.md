@@ -1,6 +1,7 @@
 ﻿# 交接文件（HANDOFF）— 給下一個接手的 AI agent
 
-> 最後更新：2026-12-05（第 1 位 agent 交棒）。
+> 最後更新：2026-12-05（第 2 位 agent，macOS）。
+> 使用者確認：**參加 BEACON（截止 2026-12-06）**，希望盡量做多、做完整。
 > **這份文件是接手的唯一入口。** 照順序讀完第 0–3 節就能開工。
 > **每個 agent 在 token / context 快用完前，都要更新這份文件、`docs/PROGRESS.md`，然後 commit + push。**
 
@@ -37,7 +38,7 @@
 | 2 ZK 電路 | ✅ | 35,435 條約束；G4 1000/1000、G3 320/320；`docs/ZK.md` |
 | 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；**缺 Indexer、Vault 取件驗證、Docker、真實 ME ID 查詢** |
 | 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；**缺 Playwright、筆電 G6** |
-| 5 測試網部署 | ❌ 未開始 | 卡私鑰 |
+| 5 測試網部署 | 準備中 | `bytecode_hash = "none"` 已加；全新 clone 部署失敗已修（`deployments/.gitkeep`）；仍卡私鑰：使用者有 ME ID 錢包，建議用 `cast wallet new` 開部署專用錢包，再從 ME 錢包轉測試 MEC |
 | 6 評測 / 加分 | ❌ 未開始 | |
 | 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書；缺截圖、影片、簡報、待補數據 |
 
@@ -67,6 +68,12 @@ pnpm install          # pnpm 9.15.9（package.json 的 packageManager）
 - Foundry 1.x（forge / anvil / cast）：`curl -L https://foundry.paradigm.xyz | bash && foundryup`
 - circom 2.2.3：**只有要重新編譯電路才需要**。編好的 `credit.wasm`、`credit_final.zkey`、verifier 都已 commit。
 - snarkjs 0.7.5：已在 devDependencies。
+
+**macOS（第 2 位 agent，Apple Silicon）**：全部驗證都能跑。
+- Node 25 沒有內建 corepack：用 `npm install -g pnpm@9.15.9`。
+- `foundryup` 不會自動改 PATH：在 `~/.zshrc` 加 `export PATH="$HOME/.foundry/bin:$PATH"`。
+- 路徑含空格（例如 `Application Support`）時，`blake-hash` 原生模組編譯失敗，但會退回 JS 實作，測試不受影響。
+- 縮減版電路測試（`G4_CASES=50 …`）會覆寫 `packages/circuits/reports/*.json`，跑完要 `git checkout packages/circuits/reports/`。`e2e:local` 也會改寫 `docs/E2E-LOCAL.md`，沒要更新證據就還原。
 
 **第一位 agent 的環境是 Windows 11 + PowerShell 5.1**，換機器就不適用：
 - 工具在 `%USERPROFILE%\.local\bin`，每個 PowerShell 指令先跑 `$env:Path += ";$env:USERPROFILE\.local\bin;C:\Program Files\Git\cmd"`。

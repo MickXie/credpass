@@ -10,6 +10,9 @@ evm_version = "paris"
 optimizer = true
 optimizer_runs = 200
 via_ir = false
+# Drop the metadata hash so deployed bytecode does not depend on local absolute paths (HANDOFF 4.1)
+bytecode_hash = "none"
+# fs_permissions paths must exist (Foundry canonicalizes them); deployments/.gitkeep keeps it in fresh clones
 fs_permissions = [{ access = "read-write", path = "../../deployments" }, { access = "read", path = "./" }]
 
 remappings = [
