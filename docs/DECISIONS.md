@@ -80,6 +80,18 @@
 - **`DEPLOYMENTS_OUT` 用相對於 `packages/contracts` 的路徑**（例如 `../../deployments/local.json`）：Foundry 1.10.1 在 Windows 對絕對路徑（`C:\…`）也會拒絕寫入。
 - **Groth16 verifier 的 bytecode metadata**：`packages/contracts/foundry.toml` 已加 `bytecode_hash = "none"`，避免 metadata 把本機絕對路徑寫進鏈上 bytecode；改後 `forge test` 仍 75 pass。
 
+## D-014 水龍頭要選 Hub（不是 DA）；測試網節點的 gas 行為（2026-12-05 實測）
+- **DA 分頁領的 MEC 不會到 EVM 帳戶**：第一次在 DA 分頁用 `me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3` 領取，API 曾回 `USER_CLAIM_EMAIL_CODE_ERROR`（驗證碼過期），之後同一地址顯示「已領取」，但 `eth_getBalance`（chain 400）與 Hub REST（`/cosmos/bank/v1beta1/balances/…`）都是 0。
+- **正解：選 Hub 分頁**。用同一個 `me1…` 地址在 Hub 分頁領 2 MEC，`eth_getBalance` 立刻變成 `0x1bc16d674ec80000`（= 2 MEC，18 位小數）。
+  - 證實 chain 400 就是 ME Hub（`mechain_400-1`）的 EVM：`eth_blockNumber` 與 Hub `/blocks/latest` 的 height 同步（同一條鏈、同一個高度）。
+  - 推測 DA 分頁發的是 DA 層代幣，不會自動跨到 Hub；文件要寫清楚「部署用 Hub 分頁」。
+- **`eth_estimateGas` 不可信**：對 `IdentityRegistry.bind`（實際 98,705 gas）只回 23,196（intrinsic gas）。viem 自動估 gas 會讓交易 `OutOfGas`（status 0、gasUsed 剛好等於 gasLimit）。
+  - 解法：`scripts/e2e.ts` 對非本機鏈明確指定 `gas: 1_500_000n`（gasPrice 7 wei，未用的 gas 幾乎不花錢）。
+- **`eth_getTransactionReceipt` 的 gas 欄位不可信**：節點一律回報 `gasUsed = gasLimit / 2`（1,500,000 → 750,000）且 `effectiveGasPrice = 0`，即使交易成功。`docs/EVIDENCE.md` 因此標註「gas 欄位不是實際消耗量」，成本分析一律引用本機 anvil 的數字。
+- 其餘 legacy 交易欄位正常：`type: 0`、`chainId 400`、`gasPrice 7`、`v` 值 0x344/0x345（EIP-155），交易可查、狀態 1。
+- 部署花費：2 MEC 足夠（8 個帳號各轉 0.05 MEC + 借貸池 seed 0.3 MEC + 部署與 39 步交易，gasPrice 7 wei 下總計 < 0.1 MEC）。
+  - `.env` 的 `E2E_UNIT_WEI` 已從 `1e16` 調成 `1e15`，讓 39 步流程的轉帳總額落在 2 MEC 內。
+
 ## 待決（Phase 0 尚未完成的項目，需要隊員帳號 / 測試幣）
 - [ ] **ME ID SDK 來源**（D-011）：向主辦方 / Meta Earth 團隊取得。
 - [ ] **測試網 MEC**：需要有餘額的部署者帳號才能部署 Hello 合約與確認 MEC 在 EVM 中的小數位數（預期 18）。

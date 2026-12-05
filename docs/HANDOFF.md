@@ -1,6 +1,6 @@
 ﻿# 交接文件（HANDOFF）— 給下一個接手的 AI agent
 
-> 最後更新：2026-12-05（第 2 位 agent 接手 / 環境重建 + Phase 5 準備）。
+> 最後更新：2026-12-05（Phase 5 測試網部署完成；M1 已可在 ME 測試網跑完整流程）。
 > **這份文件是接手的唯一入口。** 照順序讀完第 0–3 節就能開工。
 > **每個 agent 在 token / context 快用完前，都要更新這份文件、`docs/PROGRESS.md`，然後 commit + push。**
 
@@ -23,12 +23,11 @@
 | BEACON（台灣場） | **2026-12-06** | M1 可提交版：**必須部署到 ME 測試網** |
 | HARBOR（全球賽） | 2026-12-21 15:59 UTC | 同上，加上 M2 加分項目 |
 
-**M1 還差的關鍵一步是 Phase 5（測試網部署），現在只剩「測試網 2 MEC 入帳」。**
-- 第 2 位 agent 已經產生 8 組全新測試錢包並寫進 `.env`（deployer `0xee70…48A1`），也把部署腳本修到可跑。
-- **接手後第一件事**：確認 `0xee7065461A129c8820D7D364A5107dCc8D7A48A1` 在 chain 400 的餘額是否 > 0（`cast balance --rpc-url http://118.175.0.249:8545 0xee70…`）。
-  - 有餘額 → 直接做第 4.1 節第 3 步（`e2e:testnet`）。
-  - 沒有 → 請使用者到水龍頭領（見第 4.1 節第 2 步；**需要人工收 email 驗證碼**，無法自動化）。
-- 使用者要**兩場都參加**（BEACON 12/06、HARBOR 12/21）。
+**M1 的硬性要求（部署到 ME 測試網）已完成**：7 個合約在 chain 400，39/39 步完整流程都成功，證據在 `docs/EVIDENCE.md`。
+- 部署者：`0xee7065461A129c8820D7D364A5107dCc8D7A48A1`（合約地址見 `deployments/me-testnet.json`）。
+- 測試網每筆交易的 gas 欄位不可信（節點回 `gasLimit / 2`、手續費 0），詳見 D-014。
+- **BEACON 截止是 2026-12-06**：現在起以「提交素材」為主（README / 作品說明書 / 截圖 / 影片 / 簡報），不要再動電路與合約介面。
+- 使用者要**兩場都參加**（BEACON 12/06、HARBOR 12/21），HARBOR 再用 M2 加分（Sybil 評測、Indexer、更正流程）。
 
 ## 2. 目前完成度（全部可重跑，數字都來自實際輸出）
 
@@ -39,7 +38,7 @@
 | 2 ZK 電路 | ✅ | 35,435 條約束；G4 1000/1000、G3 320/320；`docs/ZK.md` |
 | 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；**缺 Indexer、Vault 取件驗證、Docker、真實 ME ID 查詢** |
 | 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；**缺 Playwright、筆電 G6** |
-| 5 測試網部署 | 就緒，等 MEC | 錢包、腳本、`bytecode_hash=none` 都好了；水龍頭要人工收信（D-012） |
+| 5 測試網部署 | ✅ | 7 合約在 chain 400；`e2e:testnet` 39/39；`docs/EVIDENCE.md`、`deployments/me-testnet.json` |
 | 6 評測 / 加分 | ❌ 未開始 | |
 | 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書；缺截圖、影片、簡報、待補數據 |
 
@@ -52,6 +51,7 @@
 | circuits | `pnpm --filter @credpass/circuits test` | G4 1000/1000、G3 320/320（約 3.5 分鐘；用 `G4_CASES=50 G3_CASES=2` 可加速） |
 | backend | `pnpm --filter @credpass/backend test` | 13 pass（會自動起 anvil :8611） |
 | e2e（本機） | `pnpm --filter @credpass/scripts e2e:local` | 39/39 步驟，寫 `docs/E2E-LOCAL.md` |
+| e2e（測試網） | `pnpm --filter @credpass/scripts e2e:testnet` | 39/39 步驟，寫 `docs/EVIDENCE.md`（已跑過；重跑會重新部署） |
 | frontend | `pnpm --filter @credpass/frontend build`（會先跑 copy-assets） | 無錯誤（chunk 大小警告可忽略） |
 
 ## 3. 從 GitHub clone 下來後的環境設定
@@ -94,35 +94,29 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 
 ## 4. 接下來要做的事（依優先順序）
 
-### 4.1 Phase 5：測試網部署（M1，最優先；只剩等 MEC）
-1. `.env` **已經產生好了**（第 2 位 agent 用 viem 產生 8 組全新金鑰；位址在 `.env` 檔頭註解）。要重產的話跑 `node packages/backend/scripts/gen-testnet-keys.mjs`（會拒絕覆蓋既有 `.env`）。
-   - **`.env` 絕不 commit。** 若外流就重產一組。
-2. 領測試 MEC（**需要人**）：<https://www.mec.me/zh-TW/faucet>
-   - 地址要填 **bech32 `me1…`**（41 字元），不能填 `0x…`（D-012）。deployer：`me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3`（= `0xee7065461A129c8820D7D364A5107dCc8D7A48A1`）。
-   - 選 **DA**、填 email → 按「驗證碼」→ 收信填 6 位數 → 「領取」。每地址每天 1 次、每次 2 MEC；每次領取都要 email 驗證碼＋人機驗證，**agent 無法代領**。
-   - 想自己換算其他地址：bech32(hrp `me`, 20-byte address)。
-   - 2 MEC 夠用：部署 gas 幾乎為 0（gasPrice 7 wei），主要花費是 pool seed 0.3 MEC + 轉給 7 個帳號約 0.66 MEC。
-3. `pnpm --filter @credpass/scripts e2e:testnet`：會部署、跑完整流程，寫出 `deployments/me-testnet.json` 和 `docs/EVIDENCE.md`（交易雜湊）。違約那步會真的等 5 分鐘。
-   - 已修好（第 2 位 agent）：`type: "legacy"` + `eth_gasPrice`（不再依賴 `eth_maxPriorityFeePerGas`）；`deployments/` 會由 `.gitkeep` 保證存在、`DEPLOYMENTS_OUT` 用相對 `packages/contracts` 的路徑（D-013）。forge 已帶 `--legacy --slow`。
-   - 這支仍然**從沒在測試網跑過**：第一次跑要盯著看，上面兩項是根據本機重跑與錯誤訊息修的。
-   - 規則：`EVIDENCE.md` 每個數字都要來自實際輸出，不可捏造。
-4. 前端接測試網：`packages/frontend/scripts/copy-assets.mjs` **已支援** `DEPLOYMENTS_FILE`（預設 `deployments/local.json`），部署後用 `DEPLOYMENTS_FILE=deployments/me-testnet.json pnpm --filter @credpass/frontend build`。
-   - 測試網 RPC 是 http，前端走後端的 `/rpc` proxy，避免 https 頁面混合內容。
-   - MetaMask 加 chain 400 實測（Phase 0 也還沒驗）。
-5. 後端在測試網需要真的 Registrar 私鑰（`REGISTRAR_PRIVATE_KEY`，`.env` 已有），以及 ME ID 查詢方式（見第 6 節）。
-   - 沒有官方 SDK 時，Demo 只能用 `MEID_PROVIDER=mock`，**要在文件中誠實標註**。
-   - D-012 找到一個候選：水龍頭的 `GET /faucet/kyc/info?address=0x…` 會回 `did`（免驗證），但還沒有已 KYC 的地址可驗證格式。
+> **BEACON 截止 2026-12-06**：先做「能交出去」的東西（4.2 的截圖 / 影片 / 簡報 / 待補數據），程式功能不要在這之前改介面。HARBOR（12/21）再補 4.4 / 4.5。
 
-### 4.2 Phase 7 文件（草稿已完成，2026-12-05）
+### 4.1 Phase 5：測試網部署 — ✅ 已完成（2026-12-05）
+已部署到 chain 400，`e2e:testnet` **39/39**，證據：`docs/EVIDENCE.md`、`deployments/me-testnet.json`、`packages/contracts/broadcast/Deploy.s.sol/400/`。
+- 合約：IdentityRegistry `0xe1748Caf9948D856F8c09D8ccB61dC982E40644B`、IssuerRegistry `0xDeDbe245e5b2AFC36091053e6A7368e5857205C6`、AttestationRegistry `0x12073d57494f880822f8A851767Dbf57321AD314`、Groth16Verifier `0x84189beebFBBA36EFD015fb388F2682369cC67b8`、ProofBackend `0x7e49f0DF0fb1BF3C8339b1A372452595c6EB679A`、CreditProofVerifier `0x3B638607D7b0920CaF1774B6787Bc2C79B4214C6`、CredLendPool `0xe3bf200C0f5C7736dCa6048d43E968CF848db72B`。
+- 前端已用 `DEPLOYMENTS_FILE=deployments/me-testnet.json` build 過（`public/deployments.json` 指向上面這組）。
+- 要重跑：`pnpm --filter @credpass/scripts e2e:testnet`（會重新部署一組新合約、覆寫 `deployments/me-testnet.json` 與 `docs/EVIDENCE.md`；違約那步真的等 5 分鐘）。
+  - 需要 deployer 有測試 MEC。水龍頭：<https://www.mec.me/zh-TW/faucet>，地址填 bech32 `me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3`，**選「Hub」分頁**（DA 分頁領的不會到 EVM 帳戶，D-014），每地址每天 2 MEC（UTC 00:00 重置），需 email 驗證碼＋人機驗證，**agent 不能代領**。
+  - 換算地址：bech32(hrp `me`, 20-byte address)；`0xee70…48A1` ↔ `me1aecx…qrsr3`。
+- 測試網的兩個坑已寫進 D-014：`eth_estimateGas` 只回 intrinsic gas（所以腳本固定 `gas: 1_500_000n`）；`eth_getTransactionReceipt` 的 `gasUsed` 一律是 `gasLimit / 2`。
+- 公開瀏覽器 <https://www.explorer-testnet.me> 只索引 Cosmos 交易，**查不到 EVM 交易雜湊**；驗證一律用 `cast`（指令在 `docs/EVIDENCE.md` 開頭）。
+- 後端接測試網：`ME_RPC_URL=http://118.175.0.249:8545 DEPLOYMENTS_FILE=deployments/me-testnet.json pnpm --filter @credpass/backend start`（Registrar 私鑰已在 `.env`）。
+  - ME ID 查詢仍是 `MEID_PROVIDER=mock`（見第 6 節），文件要誠實標註。
+
+### 4.2 Phase 7 文件 / 提交素材（最優先，草稿已完成）
 - 已有：`README.md`、`docs/DEMO.md`、`docs/作品說明書.md`、`scripts/seed-demo.ts`（`pnpm --filter @credpass/scripts seed:demo`，在全新 dev:stack 上只跑一次）。
-- 作品說明書與 README 中標「⏳ 待補」的地方，只能用實際輸出填：
-  - 測試網 `EVIDENCE.md`
-  - Sybil（`EVALUATION.md`、`docs/figures/sybil.png`）
-  - 筆電 G6
-  - 截圖
+- **2026-12-05 已用實際輸出填掉**：README 的「目前狀態」與進度表、作品說明書 G1 / §4.6 / §5.4（測試網 39/39、合約地址、`EVIDENCE.md`）。
+- 還標「⏳ 待補」、只能用實際輸出填的：
+  - Sybil（`EVALUATION.md`、`docs/figures/sybil.png`）→ 對照實驗還沒跑
+  - 筆電 G6（`localStorage["credpass:proofTimes"]`，`/lend` 頁會顯示中位數）
+  - 截圖、展示影片、簡報
   - 團隊分工：要問使用者
-- 測試網部署後要更新：README 的「目前狀態」與進度表、作品說明書 G1 / §4.6 / §5.4。
-- 還沒做：截圖、展示影片、簡報、提交 tag `v1.0-submission`。
+- 提交前：打 tag `v1.0-submission`。
 
 ### 4.3 Phase 4 收尾
 - Playwright E2E：`packages/frontend/e2e/`，起 dev-stack + vite。
@@ -155,11 +149,12 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 8. 每完成一段就 commit，訊息寫「做了什麼、怎麼驗證」。
 
 ## 6. 需要使用者 / 隊員提供（沒有就跳過，不要捏造）
-- **水龍頭的一次人工操作**：用 email 收驗證碼、完成人機驗證，把 2 MEC 領到 `me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3`（D-012）。這是 M1 現在唯一的阻塞點。
+- ~~水龍頭的一次人工操作~~：**已完成**（2026-12-05，Hub 分頁領 2 MEC 到 `me1aecx…qrsr3`；DA 分頁不會入帳，D-014）。之後若 deployer 餘額不足（重跑部署會再花 MEC），要再請使用者領一次。
 - **ME ID 查詢方式**：npm 上的 `meta-earth-js-sdk` 已在 2026-02-12 下架（D-011）。需要主辦方提供 SDK 或 API。
   - 介面已預留：`packages/backend/src/meid.ts` 的 `SdkMeIdProvider`，目前會丟錯。
   - 可能的替代：水龍頭 `/faucet/kyc/info?address=` 會回 `did`（D-012，尚待有 KYC 的地址驗證）。
 - 隊員真實 ME ID 帳號。
+- 作品說明書的團隊分工（§4.8）。
 - 是否安裝 Docker。
 - 使用者已決定：**BEACON（12/06）與 HARBOR（12/21）都參加**。
 
@@ -171,12 +166,15 @@ packages/circuits     credit.circom（N=32）；src/input.ts 的 buildInput；ar
 packages/backend      Fastify：/registrar/bind-auth、/vault/*、/rpc；src/meid.ts（Mock / SDK provider）
 packages/frontend     Vite + React：pages/Me|Issuer|Lend；prover.worker.ts；records.ts（ECDH/AES-GCM + 紀錄同步）；bind.tsx
 scripts/              e2e.ts（--local / --testnet）、dev-stack.ts
-docs/                 PLAN、PROGRESS、DECISIONS（D-001～D-013）、SECURITY、ZK、E2E-LOCAL、HANDOFF（本檔）
+docs/                 PLAN、PROGRESS、DECISIONS（D-001～D-014）、SECURITY、ZK、E2E-LOCAL、EVIDENCE、HANDOFF（本檔）
 ```
 
 ## 8. 已知注意事項
 - `deployments/local.json`、`packages/frontend/public/zk/`、`src/generated/` 都是產生檔，不 commit。前端 `pnpm dev` 會自動複製。
   - `deployments/` 本身有 `.gitkeep`：Foundry 的 `fs_permissions` 在目錄不存在時會讓 `vm.writeJson` revert（D-013）。
+  - `deployments/me-testnet.json` **要 commit**（它是測試網證據；不含私鑰）。
+- 測試網節點（chain 400）的怪癖（D-014）：`eth_estimateGas` 只回 intrinsic gas、`gasUsed` 一律回 `gasLimit / 2`、`effectiveGasPrice` 回 0；腳本因此固定 `gasPrice 7 wei` / `gas 1,500,000`。成本數字不要引用測試網回報值。
+- 公開瀏覽器只索引 Cosmos 交易，**EVM 交易雜湊查不到**（`/tx/0x…` 是 404）。要驗證就 `cast receipt … --rpc-url http://118.175.0.249:8545`。
 - 借貸池 salt 公開（D-007）是刻意的取捨：池子寫入的紀錄可從 `PoolAttested` 事件重建明文。
 - 每個 ME ID 同時只能有一筆進行中的借款；紀錄上限 32 筆（D-008）。
 - 無效 proof 會吃掉轉發的全部 gas（EVM 預編譯行為，`docs/ZK.md`）。

@@ -48,13 +48,19 @@
   - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
 - [ ] Playwright E2E
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
-## Phase 5：ME 測試網部署（M1）— 準備完成，等測試 MEC 入帳（2026-12-05）
+## Phase 5：ME 測試網部署（M1）— 完成（2026-12-05）
 - [x] 產生 8 組全新測試錢包（deployer / registrar / 3 簽發方 / 2 持有者 / 新錢包），`.env` 已填好（`.env` 不 commit；地址見 `.env` 開頭註解）
 - [x] `foundry.toml` 加 `bytecode_hash = "none"`（不再把本機絕對路徑寫進 metadata）；`forge test` 仍 **75 pass**
-- [x] 水龍頭與地址格式查清（D-012）：`0x…` 會被擋，要用 bech32 `me1…`（41 字元）；每地址每天 1 次、每次 2 MEC，需 email 驗證碼＋人機驗證
-- [x] `e2e:testnet` 的 legacy gas（`type: legacy` + `eth_gasPrice`）與 Windows 上 `DEPLOYMENTS_OUT` 路徑問題已修；`deployments/.gitkeep` 讓資料夾一定存在（D-013）
+- [x] 水龍頭與地址格式查清（D-012、D-014）：`0x…` 會被擋，要用 bech32 `me1…`（41 字元）；**要選「Hub」分頁**（DA 分頁領的不會到 EVM 帳戶）
+- [x] `e2e:testnet` 的 legacy gas（`type: legacy` + `eth_gasPrice`）、明確 `gas` 上限（節點 `eth_estimateGas` 只回 intrinsic gas）與 Windows 上 `DEPLOYMENTS_OUT` 路徑問題已修；`deployments/.gitkeep` 讓資料夾一定存在（D-013、D-014）
 - [x] 修正後本機 `e2e:local` 重跑：**全部步驟符合預期**（`docs/E2E-LOCAL.md` 已重新產生）
-- [ ] 等 2 MEC 入帳 → `pnpm --filter @credpass/scripts e2e:testnet`（會寫 `deployments/me-testnet.json` 與 `docs/EVIDENCE.md`）
+- [x] 測試網領到 2 MEC 後跑 `pnpm --filter @credpass/scripts e2e:testnet`：**39/39 步驟符合預期**（`docs/EVIDENCE.md`、`deployments/me-testnet.json`）
+  - 7 個合約部署於 chain 400：IdentityRegistry `0xe174…644B`、IssuerRegistry `0xDeDb…05C6`、AttestationRegistry `0x1207…D314`、Groth16Verifier `0x8418…67b8`、ProofBackend `0x7e49…679A`、CreditProofVerifier `0x3B63…14C6`、CredLendPool `0xe3bf…72B`
+  - 39 步包含：綁定 5 個帳號 → 3 個簽發方申請與核准 → 7 筆簽發 → 分數 86 證明 → 50% 借款 → 還款（分數 102）→ 再借再還 → 阿華 100% 借款 → 違約 → 新錢包繼承紀錄 → 舊的乾淨證明被鏈上拒絕（`InvalidProof`）
+  - Node 產生證明 4 次中位數 **3018 ms**（測試網機器）；合約呼叫全部 status 1
+  - 測試網節點的 `gasUsed` 一律回 `gasLimit / 2`、`effectiveGasPrice` 回 0，`EVIDENCE.md` 已註明 gas 欄位不可用於成本分析（D-014）
+- [x] 前端接測試網：`DEPLOYMENTS_FILE=deployments/me-testnet.json pnpm --filter @credpass/frontend build` 成功（`public/deployments.json` 已指向 chain 400 的合約）
+  - 公開瀏覽器只索引 Cosmos 交易，查不到 EVM 交易雜湊；驗證方式改用 RPC（`cast receipt`，指令見 `docs/EVIDENCE.md`）
 
 ## Phase 6：評測與加分（M2）— 未開始
 ## Phase 7：文件與展示 — 進行中（2026-12-05）

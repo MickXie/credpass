@@ -5,7 +5,7 @@
 //       borrow at 50% -> repay (pool writes + record) -> re-prove -> Bob borrows at 100% ->
 //       default (pool writes - record) -> Bob's new wallet resolves to same ME ID ->
 //       stale "clean" proof rejected on chain; fresh proof impossible (circuit rejects).
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -31,6 +31,8 @@ import { buildInput } from "@credpass/circuits/input";
 import { computeScore, contentCommitment, randomSalt, KIND, accumulatorOf, type AttestationPlain } from "@credpass/score-spec";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// pnpm --filter runs with cwd=<repo>/packages/scripts, so load the repo-root .env explicitly.
+loadEnv({ path: resolve(root, ".env") });
 const contractsDir = resolve(root, "packages/contracts");
 const WASM = resolve(root, "packages/circuits/artifacts/credit.wasm");
 const ZKEY = resolve(root, "packages/circuits/artifacts/credit_final.zkey");
@@ -120,8 +122,11 @@ async function run() {
   const pc = createPublicClient({ chain, transport: http(RPC) });
   const wallet = (a: PrivateKeyAccount) => createWalletClient({ account: a, chain, transport: http(RPC) });
   // ME testnet (Go EVM, chain 400) rejects EIP-1559 fee discovery; send legacy
-  // transactions priced at the node's eth_gasPrice instead.
-  const fee = LOCAL ? {} : { type: "legacy" as const, gasPrice: await pc.getGasPrice() };
+  // transactions priced at the node's eth_gasPrice instead. viem's automatic gas
+  // estimation against this node produces an intrinsic-only limit (e.g. 23,196 for
+  // `bind`, which needs 98,705) and the tx dies with OutOfGas, so set gas explicitly
+  // (7 wei/gas makes the unused headroom free).
+  const fee = LOCAL ? {} : { type: "legacy" as const, gasPrice: await pc.getGasPrice(), gas: 1_500_000n };
   console.log(`chain ${chainId} via ${RPC}${LOCAL ? "" : ` (legacy gasPrice ${fee.gasPrice} wei)`}`);
 
   // ---------------------------------------------------------------- deploy
@@ -374,6 +379,12 @@ async function run() {
     `> 由 \`pnpm --filter @credpass/scripts ${LOCAL ? "e2e:local" : "e2e:testnet"}\` 自動產生，${new Date().toISOString()}。`,
     `> chainId ${chainId}，RPC \`${RPC}\`，證明後端 Groth16（真證明）。ME ID 查詢：mock（D-011）。`,
     "",
+    ...(LOCAL
+      ? []
+      : [
+          "> **gas 欄位不是實際消耗量**：ME 測試網節點（Go EVM）回報 `gasUsed = gasLimit / 2`，且 `effectiveGasPrice = 0`（本次交易一律用 `gasLimit 1,500,000`，`cast receipt` 因此顯示 750,000 與 0 手續費）。交易都成功、雜湊可查，但成本分析請看本機 anvil 的數字（`docs/E2E-LOCAL.md`、`docs/ZK.md`）。",
+          "",
+        ]),
     "## 合約地址",
     "",
     "| 合約 | 地址 |",
@@ -382,7 +393,7 @@ async function run() {
     "",
     `## 步驟（${steps.filter((s) => s.ok).length}/${steps.length} 符合預期）`,
     "",
-    "| # | 步驟 | 結果 | 交易雜湊 | gas |",
+    "| # | 步驟 | 結果 | 交易雜湊 | gas 欄位 |",
     "| --- | --- | --- | --- | --- |",
     ...steps.map((s, i) => `| ${i + 1} | ${s.label} | ${s.ok ? "✅" : "❌"}${s.note ? ` ${s.note}` : ""} | ${s.hash ? `\`${s.hash}\`` : ""} | ${s.gasUsed ?? ""} |`),
     "",
