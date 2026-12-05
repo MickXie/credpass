@@ -50,4 +50,10 @@
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
 ## Phase 5：ME 測試網部署（M1）— 未開始
 ## Phase 6：評測與加分（M2）— 未開始
-## Phase 7：文件與展示 — 未開始
+## Phase 7：文件與展示 — 進行中（2026-12-05）
+- [x] `README.md`：問題、累加器設計、架構、實測數字（附出處）、快速開始、信任假設與限制
+- [x] `docs/DEMO.md`：3 分鐘台上流程、事前準備、備援、評審 Q&A（流程已在本機實際走過）
+- [x] `scripts/seed-demo.ts`（`seed:demo`）：預先建好 3 個簽發方與阿華的違約紀錄；在全新 dev:stack 上驗證通過
+- [x] `docs/作品說明書.md` 草稿（PLAN §12 大綱）；Sybil、測試網、筆電 G6、截圖、團隊分工標為「⏳ 待補」
+- [ ] 系統截圖 `docs/figures/`、展示影片、簡報
+- [ ] 提交前打 tag（`v1.0-submission`）

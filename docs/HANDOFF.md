@@ -39,7 +39,7 @@
 | 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；**缺 Playwright、筆電 G6** |
 | 5 測試網部署 | ❌ 未開始 | 卡私鑰 |
 | 6 評測 / 加分 | ❌ 未開始 | |
-| 7 文件 / 展示 | ❌ 未開始 | README 也還沒寫 |
+| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書；缺截圖、影片、簡報、待補數據 |
 
 驗證指令：
 
@@ -106,10 +106,16 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 5. 後端在測試網需要真的 Registrar 私鑰（`REGISTRAR_PRIVATE_KEY`），以及 ME ID 查詢方式（見第 6 節）。
    - 沒有官方 SDK 時，Demo 只能用 `MEID_PROVIDER=mock`，**要在文件中誠實標註**。
 
-### 4.2 Phase 7 的最低限度文件（提交一定要有）
-- `README.md`（repo 根目錄目前沒有）：一句話介紹、架構圖、怎麼跑、測試網合約地址、Demo 連結、成果數字（引用 `docs/ZK.md`、`docs/E2E-LOCAL.md`）。
-- `docs/作品說明書.md`：依 PLAN 第 12 節大綱。
-- `docs/DEMO.md`：3 分鐘展示腳本，加上現場備援（本機 dev-stack 當備援）。
+### 4.2 Phase 7 文件（草稿已完成，2026-12-05）
+- 已有：`README.md`、`docs/DEMO.md`、`docs/作品說明書.md`、`scripts/seed-demo.ts`（`pnpm --filter @credpass/scripts seed:demo`，在全新 dev:stack 上只跑一次）。
+- 作品說明書與 README 中標「⏳ 待補」的地方，只能用實際輸出填：
+  - 測試網 `EVIDENCE.md`
+  - Sybil（`EVALUATION.md`、`docs/figures/sybil.png`）
+  - 筆電 G6
+  - 截圖
+  - 團隊分工：要問使用者
+- 測試網部署後要更新：README 的「目前狀態」與進度表、作品說明書 G1 / §4.6 / §5.4。
+- 還沒做：截圖、展示影片、簡報、提交 tag `v1.0-submission`。
 
 ### 4.3 Phase 4 收尾
 - Playwright E2E：`packages/frontend/e2e/`，起 dev-stack + vite。
