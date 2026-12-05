@@ -6,7 +6,8 @@
   "scripts": {
     "e2e:local": "tsx e2e.ts --local",
     "e2e:testnet": "tsx e2e.ts --testnet",
-    "dev:stack": "tsx dev-stack.ts"
+    "dev:stack": "tsx dev-stack.ts",
+    "seed:demo": "tsx seed-demo.ts"
   },
   "dependencies": {
     "@credpass/backend": "workspace:*",
