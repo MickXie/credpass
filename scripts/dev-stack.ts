@@ -3,7 +3,7 @@
 // ANVIL_PORT / BACKEND_PORT / DEPLOYMENTS_OUT override the defaults (the Playwright E2E runs its own stack on 8546 / 8788).
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, http, parseAbi, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -29,9 +29,14 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
 }
 await new Promise((r) => setTimeout(r, 1500));
 
+// DEPLOYMENTS_OUT (relative to the repo root) lets the Playwright E2E write deployments/e2e.json.
+// forge runs in packages/contracts and, on Windows, refuses absolute write paths (D-013), so it gets
+// the same file as a path relative to its cwd; both come from `out`, so they cannot disagree.
+const contractsDir = resolve(root, "packages/contracts");
 const out = resolve(root, process.env.DEPLOYMENTS_OUT ?? "deployments/local.json");
+const outForForge = relative(contractsDir, out);
 execFileSync("forge", ["script", "script/Deploy.s.sol", "--rpc-url", RPC, "--broadcast"], {
-  cwd: resolve(root, "packages/contracts"),
+  cwd: contractsDir,
   stdio: "inherit",
   env: {
     ...process.env,
@@ -41,7 +46,7 @@ execFileSync("forge", ["script", "script/Deploy.s.sol", "--rpc-url", RPC, "--bro
     POOL_SEED_WEI: (100n * 10n ** 18n).toString(),
     LOAN_DURATION_SEC: process.env.LOAN_DURATION_SEC ?? "300",
     MIN_STAKE_WEI: (10n ** 16n).toString(),
-    DEPLOYMENTS_OUT: out,
+    DEPLOYMENTS_OUT: outForForge,
   },
 });
 const dep = JSON.parse(readFileSync(out, "utf8"));

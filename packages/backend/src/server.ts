@@ -13,7 +13,7 @@ const identityAbi = parseAbi([
   "function meIdKeyOf(address) view returns (uint256)",
 ]);
 
-// "rest" queries the ME hub's REST API for real (D-012); "sdk" is kept as an alias of "rest" for old .env files.
+// "rest" queries the ME hub's REST API for real (D-015); "sdk" is kept as an alias of "rest" for old .env files.
 const provider = process.env.MEID_PROVIDER ?? "mock";
 const meId =
   provider === "rest" || provider === "sdk"

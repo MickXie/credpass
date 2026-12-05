@@ -1,5 +1,5 @@
 // ME ID lookup behind an interface, so the Registrar does not depend on one SDK.
-// D-011: `meta-earth-js-sdk` was unpublished from npm. D-012: the SDK only wrapped GETs on the
+// D-011: `meta-earth-js-sdk` was unpublished from npm. D-015: the SDK only wrapped GETs on the
 // node's Cosmos REST API, so `RestMeIdProvider` queries that API directly; "mock" stays for local dev.
 import { bech32 } from "@scure/base";
 import { meIdKeyFromDid } from "@credpass/score-spec";
@@ -51,7 +51,7 @@ interface RawDidInfo {
 const NOT_FOUND = ["DID not found", "failed to get DID by sub-account"];
 const ACTIVE = "DID_STATUS_ACTIVE";
 
-/** Looks an EVM wallet up on the ME hub's REST API (D-012):
+/** Looks an EVM wallet up on the ME hub's REST API (D-015):
  *  1. as an ETH sub-account bound to an ME ID (the normal way an EVM wallet joins an ME ID);
  *  2. otherwise as an ME main account (an eth-key main account has the same address bytes).
  *  Only ACTIVE DIDs count. Network / server errors throw, so an outage never reads as "no ME ID". */

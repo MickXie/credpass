@@ -1,0 +1,15 @@
+{
+  "AttestationRegistry": "0x12073d57494f880822f8A851767Dbf57321AD314",
+  "CredLendPool": "0xe3bf200C0f5C7736dCa6048d43E968CF848db72B",
+  "CreditProofVerifier": "0x3B638607D7b0920CaF1774B6787Bc2C79B4214C6",
+  "Groth16Verifier": "0x84189beebFBBA36EFD015fb388F2682369cC67b8",
+  "IdentityRegistry": "0xe1748Caf9948D856F8c09D8ccB61dC982E40644B",
+  "IssuerRegistry": "0xDeDbe245e5b2AFC36091053e6A7368e5857205C6",
+  "ProofBackend": "0x7e49f0DF0fb1BF3C8339b1A372452595c6EB679A",
+  "chainId": 400,
+  "deployer": "0xee7065461A129c8820D7D364A5107dCc8D7A48A1",
+  "loanDuration": 300,
+  "minStake": 10000000000000,
+  "proofBackend": "groth16",
+  "registrar": "0x5AAb4c21bEaD782A25acc8EcbDE5B2C32C3116Da"
+}

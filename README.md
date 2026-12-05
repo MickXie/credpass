@@ -2,8 +2,8 @@
 
 **好紀錄帶得走，壞紀錄洗不掉。** CredPass 把租屋、社團、接案的履約紀錄綁在 **ME ID** 上，不綁錢包地址。借款時，持有者用零知識證明告訴借貸方「我的信用分數過門檻」，分數與紀錄內容都不公開。
 
-> ME Network 黑客松作品。合約部署目標：ME 測試網（EVM，chainId 400）。
-> 目前狀態：本機（anvil）全流程以真 Groth16 證明跑通；**測試網部署尚未完成**（見[進度](#進度)）。
+> ME Network 黑客松作品。合約已部署於 **ME 測試網（EVM，chainId 400）**。
+> 目前狀態：本機（anvil）與 **ME 測試網都跑完整流程**（真 Groth16 證明，39/39 步），交易雜湊見 [`docs/EVIDENCE.md`](docs/EVIDENCE.md)；其餘待辦見[進度](#進度)。
 
 ---
 
@@ -65,6 +65,18 @@ flowchart LR
 | 前端（Vite + React + viem，全中文） | `packages/frontend` |
 | 端對端腳本、本機開發環境 | `scripts/` |
 
+## 畫面
+
+| 持有者：信用護照（分數 82） | 借貸：出示證明後 50% 抵押 |
+| --- | --- |
+| ![護照](docs/figures/screens/04-passport.png) | ![借貸](docs/figures/screens/05-borrow-with-proof.png) |
+
+| 簽發方：簽發履約紀錄 | 違約後換新錢包：紀錄還在，分數 18 |
+| --- | --- |
+| ![簽發方](docs/figures/screens/03-issuer-attest.png) | ![違約](docs/figures/screens/07-new-wallet-inherits-default.png) |
+
+截圖由 Playwright 從實際流程自動產生（`CAPTURE=1 pnpm --filter @credpass/frontend e2e`），全部 7 張在 `docs/figures/screens/`。
+
 ## 實測結果
 
 以下數字都來自 repo 內的腳本輸出，出處在最後一欄。
@@ -78,7 +90,8 @@ flowchart LR
 | 鏈上驗證 gas | `verifyProof` 222,177；`verifyCredit` 241,404 | `docs/ZK.md` |
 | 瀏覽器產生證明 | 中位數 **717.5 ms**（10 次，32 執行緒桌機；筆電待量） | `docs/ZK.md` §4 |
 | 本機端對端（真證明） | 39 / 39 步驟符合預期 | `docs/E2E-LOCAL.md` |
-| ME 測試網全流程（G1） | **尚未執行** | `docs/EVIDENCE.md`（待產生） |
+| ME 測試網全流程（G1） | **39 / 39 步驟符合預期**（chain 400） | `docs/EVIDENCE.md`、`deployments/me-testnet.json` |
+| 測試網 Node 證明時間 | 中位數 3018 ms（4 次，測試網機器） | `docs/EVIDENCE.md` |
 
 ## 快速開始
 
@@ -110,17 +123,19 @@ pnpm --filter @credpass/backend test
 pnpm --filter @credpass/scripts e2e:local      # 端對端，輸出 docs/E2E-LOCAL.md
 ```
 
-**ME 測試網**（需要有測試 MEC 的私鑰）
+**ME 測試網**（已部署；以下指令會重新部署一組新合約，需 deployer 有測試 MEC）
 ```bash
 cp .env.example .env    # 填入金鑰；.env 不會被 commit
 pnpm --filter @credpass/scripts e2e:testnet    # 部署 + 全流程 → deployments/me-testnet.json、docs/EVIDENCE.md
 ```
+- 測試 MEC：<https://www.mec.me/zh-TW/faucet>，地址用 bech32 `me1…`，**選「Hub」分頁**（DA 分頁領的不會到 EVM 帳戶）。
+- 已部署的合約地址在 `deployments/me-testnet.json`；驗證方式（公開瀏覽器查不到 EVM 交易）見 `docs/EVIDENCE.md`。
 
 ## 信任假設與限制
 
 照實寫出，不隱藏：
 - **Registrar 信任點**：合約無法直接查詢 ME ID，綁定授權由後端確認後以 EIP-712 簽章。
-  - npm 上的 `meta-earth-js-sdk` 已下架（D-011）。後端改為直接查 ME 節點的 REST API（`MEID_PROVIDER=rest`，D-012），已用測試網上的真實 DID 驗證查詢結果。
+  - npm 上的 `meta-earth-js-sdk` 已下架（D-011）。後端改為直接查 ME 節點的 REST API（`MEID_PROVIDER=rest`，D-015），已用測試網上的真實 DID 驗證查詢結果。
   - 本機 Demo 的帳號是 anvil 測試金鑰，鏈上沒有 ME ID，所以本機仍用 mock；以隊員真實 ME ID 走完整綁定：⏳ 待補。
 - **簽發方審核**：由管理員核准。簽發方須有 ME ID、質押 MEC，違規可停權、沒收質押。
 - **Trusted setup**：Groth16 使用公開的 Powers of Tau，加上 1 次隊內 contribution。正式上線需要多方儀式。
@@ -137,7 +152,7 @@ pnpm --filter @credpass/scripts e2e:testnet    # 部署 + 全流程 → deployme
 | 分數規格、合約、ZK 電路 | ✅ |
 | 後端 Registrar / Vault / RPC Proxy | ✅（Indexer、Docker 未做） |
 | 前端三頁 + 瀏覽器證明 | ✅ |
-| ME 測試網部署 | ⏳ 等待測試 MEC |
+| ME 測試網部署 | ✅ 39/39 步（`docs/EVIDENCE.md`） |
 | Sybil 對照實驗、評測報告、更正流程 | ⏳ |
 
 詳細進度：[`docs/PROGRESS.md`](docs/PROGRESS.md)；設計決策：[`docs/DECISIONS.md`](docs/DECISIONS.md)；完整規格：[`docs/PLAN.md`](docs/PLAN.md)。

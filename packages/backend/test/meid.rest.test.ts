@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { meIdKeyFromDid } from "@credpass/score-spec";
 import { RestMeIdProvider, evmToMeAddress, meIdKeyOf } from "../src/meid.js";
 
-// Real pair observed on ME testnet (D-012): DID 1788228745701 has this ETH sub-account.
+// Real pair observed on ME testnet (D-015): DID 1788228745701 has this ETH sub-account.
 const SUB_HEX = "0x277c6db71ed51c59bba07452cd8d4b9fa26ba9b4";
 const SUB_ME = "me1ya7xmdc765w9nwaqw3fvmr2tn73xh2d5f3vyrc";
 const INFO = {

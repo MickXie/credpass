@@ -1,0 +1,4 @@
+# Keeps deployments/ in the repo: Foundry's fs_permissions resolves
+# ../../deployments at startup, and vm.writeJson fails if the directory
+# does not exist yet (see docs/DECISIONS.md D-013). Deploy output files
+# (*.json) stay gitignored.

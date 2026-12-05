@@ -63,10 +63,36 @@
 - `npm view meta-earth-js-sdk` → `E404 Unpublished on 2026-02-12`。網路搜尋也找不到公開的 JS SDK 或 `getMeIdByAddress` 的文件。
 - **決策**：Registrar 透過 `MeIdProvider` 介面查 ME ID（`packages/backend/src/meid.ts`）。
   - `MEID_PROVIDER=mock`（預設）：每個地址都有 ME ID（DID = `did:me:mock:<addr>`），`MEID_ALIASES` 可把多個地址指到同一個 DID，用來示範換錢包。
-  - `MEID_PROVIDER=sdk`：原本尚未實作。**已由 D-012 的 `RestMeIdProvider` 取代**（`sdk` 保留為 `rest` 的別名）。
+  - `MEID_PROVIDER=sdk`：原本尚未實作。**已由 D-015 的 `RestMeIdProvider` 取代**（`sdk` 保留為 `rest` 的別名）。
 - 影響：M1 的硬性要求是「核心功能運行在 ME Network」，合約部署在 chain 400 即滿足；但 PLAN 0.2「ME 應用 25%」需要真實 ME ID 查詢，**這是目前最大的外部阻塞**。
 
-## D-012 ME ID 可以直接查節點 REST API，不需要 SDK（2026-12-05 實測）
+## D-012 ME 測試網水龍頭、地址格式與 ME ID 查詢 API（2026-12-05 實測）
+- 水龍頭：<https://www.mec.me/faucet>（zh-TW 版 `/zh-TW/faucet`）。規則：**每個地址每天 1 次、每次 2 MEC**，UTC 00:00 重置。表單＝Wallet Address、Email、Email 驗證碼；頁面另有「Testnet ME ID」分頁。
+- **地址格式**：`0x…` 會被擋（顯示「ME 鏈地址格式錯誤」）。水龍頭前端（`/_next/static/chunks/pages/[language]/faucet-*.js`）的檢查是 `startsWith("me") && length === 41 && /^[a-zA-Z0-9]+$/`。`me` + 39 字元＝bech32（hrp `me`）編碼 20 bytes，因此 EVM 地址可轉成 `me1…`：`0xee7065461A129c8820D7D364A5107dCc8D7A48A1` → `me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3`（41 字元，前端格式檢查通過；實際入帳待驗證）。
+- 水龍頭後端 API：`https://mex0xzfdsaofficiagw1.meapi.live/faucet`，端點 `/coins/sendCode`、`/coins/claim`、`/kyc/info`、`/kyc/auth`。`/coins/claim` 需要 email 驗證碼＋人機驗證（Cloudflare Turnstile／Aliyun captcha），**無法全自動**，必須由人完成收信與驗證。
+- **ME ID 查詢（D-011 的替代管道，未完全驗證）**：`GET /faucet/kyc/info?address=<0x…>` 免驗證回傳
+  `{"address":…,"authLevel":"UNVERIFIED_AUTH","did":null,…}`。地址通過測試網 KYC 後 `did` 應有值（推測為 `did:me:…`）。
+  這是目前找到唯一公開、免金鑰的「地址 → ME ID」查詢介面；要有已 KYC 的地址才能確認回傳格式。
+- 影響：Phase 5 部署前要先用 `me1…` 格式在水龍頭領 2 MEC（每地址每天一次，8 個測試錢包要 8 次或由 deployer 轉帳）。
+
+## D-013 Windows 上 forge 寫入 deployments 的兩個坑（2026-12-05 實測）
+- **`fs_permissions` 的目錄必須先存在**：`deployments/` 是 gitignored，clone 下來沒有這個資料夾，`vm.writeJson` 會直接 revert（`path … is not allowed to be accessed for write operations`）。目前 `scripts/e2e.ts`、`scripts/dev-stack.ts` 會在部署前先建立；手動跑 `forge script` 前也要 `mkdir deployments`。
+- **`DEPLOYMENTS_OUT` 用相對於 `packages/contracts` 的路徑**（例如 `../../deployments/local.json`）：Foundry 1.10.1 在 Windows 對絕對路徑（`C:\…`）也會拒絕寫入。
+- **Groth16 verifier 的 bytecode metadata**：`packages/contracts/foundry.toml` 已加 `bytecode_hash = "none"`，避免 metadata 把本機絕對路徑寫進鏈上 bytecode；改後 `forge test` 仍 75 pass。
+
+## D-014 水龍頭要選 Hub（不是 DA）；測試網節點的 gas 行為（2026-12-05 實測）
+- **DA 分頁領的 MEC 不會到 EVM 帳戶**：第一次在 DA 分頁用 `me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3` 領取，API 曾回 `USER_CLAIM_EMAIL_CODE_ERROR`（驗證碼過期），之後同一地址顯示「已領取」，但 `eth_getBalance`（chain 400）與 Hub REST（`/cosmos/bank/v1beta1/balances/…`）都是 0。
+- **正解：選 Hub 分頁**。用同一個 `me1…` 地址在 Hub 分頁領 2 MEC，`eth_getBalance` 立刻變成 `0x1bc16d674ec80000`（= 2 MEC，18 位小數）。
+  - 證實 chain 400 就是 ME Hub（`mechain_400-1`）的 EVM：`eth_blockNumber` 與 Hub `/blocks/latest` 的 height 同步（同一條鏈、同一個高度）。
+  - 推測 DA 分頁發的是 DA 層代幣，不會自動跨到 Hub；文件要寫清楚「部署用 Hub 分頁」。
+- **`eth_estimateGas` 不可信**：對 `IdentityRegistry.bind`（實際 98,705 gas）只回 23,196（intrinsic gas）。viem 自動估 gas 會讓交易 `OutOfGas`（status 0、gasUsed 剛好等於 gasLimit）。
+  - 解法：`scripts/e2e.ts` 對非本機鏈明確指定 `gas: 1_500_000n`（gasPrice 7 wei，未用的 gas 幾乎不花錢）。
+- **`eth_getTransactionReceipt` 的 gas 欄位不可信**：節點一律回報 `gasUsed = gasLimit / 2`（1,500,000 → 750,000）且 `effectiveGasPrice = 0`，即使交易成功。`docs/EVIDENCE.md` 因此標註「gas 欄位不是實際消耗量」，成本分析一律引用本機 anvil 的數字。
+- 其餘 legacy 交易欄位正常：`type: 0`、`chainId 400`、`gasPrice 7`、`v` 值 0x344/0x345（EIP-155），交易可查、狀態 1。
+- 部署花費：2 MEC 足夠（8 個帳號各轉 0.05 MEC + 借貸池 seed 0.3 MEC + 部署與 39 步交易，gasPrice 7 wei 下總計 < 0.1 MEC）。
+  - `.env` 的 `E2E_UNIT_WEI` 已從 `1e16` 調成 `1e15`，讓 39 步流程的轉帳總額落在 2 MEC 內。
+
+## D-015 ME ID 可以直接查節點 REST API，不需要 SDK（2026-12-05 實測）
 - 來源：`meta-earth-js-sdk` 的原始碼仍在 GitHub（`openmetaearth/meta-earth-js-sdk`，最後 commit a56f3e9，2026-09-14）。`src/api/identity.ts` 的三個查詢都只是對 Cosmos REST（gRPC-gateway）發 GET；SDK 的測試網設定 `restfulUrl` 就是 `http://118.175.0.249:1317`（與本專案用的 EVM RPC 同一台）。
   | SDK 函式 | REST 路徑 |
   | --- | --- |
@@ -86,7 +112,7 @@
 - 掃描：最近 319 筆交易中 316 筆是 `MsgEthereumTx`、3 筆 `metaearth.rollapp.MsgUpdateState`；熱門 EVM 合約的 bytecode 都沒有 ME ID 相關 selector，ME ID 不是 EVM 合約。
 
 ## 待決（Phase 0 尚未完成的項目，需要隊員帳號 / 測試幣）
-- [x] **ME ID SDK 來源**（D-011）：不需要 SDK，直接查節點 REST API（D-012）。
-- [ ] **測試網 MEC**：需要有餘額的部署者帳號才能部署 Hello 合約與確認 MEC 在 EVM 中的小數位數（預期 18）。
-- [ ] **ME ID 查詢**：回傳格式已用鏈上真實 DID 驗證（D-012）；還要用隊員真實帳號（已綁 ETH 子帳號）走一次綁定。
+- [x] **ME ID SDK 來源**（D-011）：不需要 SDK，直接查節點 REST API（D-015）。
+- [x] **測試網 MEC**：水龍頭 Hub 分頁領到 2 MEC，EVM 餘額 `0x1bc16d674ec80000`，確認 18 位小數；合約已部署並跑完 39 步（D-014、`docs/EVIDENCE.md`）。
+- [ ] **ME ID 查詢**：回傳格式已用鏈上真實 DID 驗證（D-015）；還要用隊員真實帳號（已綁 ETH 子帳號）走一次綁定。
 - [ ] **MetaMask**：自訂網路 chain 400 是否可簽交易（需要瀏覽器 + 有餘額的帳號）。

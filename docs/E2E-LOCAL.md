@@ -1,6 +1,6 @@
 # 本機端對端測試結果（E2E-LOCAL）
 
-> 由 `pnpm --filter @credpass/scripts e2e:local` 自動產生，2026-12-04T16:41:09.339Z。
+> 由 `pnpm --filter @credpass/scripts e2e:local` 自動產生，2026-12-05T10:34:22.108Z。
 > chainId 31337，RPC `http://127.0.0.1:8645`，證明後端 Groth16（真證明）。ME ID 查詢：mock（D-011）。
 
 ## 合約地址
@@ -20,46 +20,46 @@
 | # | 步驟 | 結果 | 交易雜湊 | gas |
 | --- | --- | --- | --- | --- |
 | 1 | deploy 6 contracts (Groth16 backend) | ✅ pool 0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6 |  |  |
-| 2 | bind landlord -> meIdKey 8280147250… | ✅ | `0xdda2e41bf4acb1e8876468d7087f09bc55c2f462a9c14e55f07a1e2e03e61ce2` | 98705 |
-| 3 | bind club -> meIdKey 5546140206… | ✅ | `0x74fd1ab0fa15f206a2098dc0000c98180d261baf5d0a88863866bfbbdf5971d0` | 98705 |
-| 4 | bind platform -> meIdKey 3536588725… | ✅ | `0xd8b5f26eececfc9912b852f290d5bb7dfe0b95da880ef42739f518042fbceaa0` | 98693 |
-| 5 | bind alice -> meIdKey 1946897256… | ✅ | `0x73b42edd65ccdef367613ac4ba2f3b36f6bf19cf8bc7477df9691e8535cafcb6` | 98705 |
-| 6 | bind bob -> meIdKey 1564889511… | ✅ | `0xd66cd55ea6b71bb161f5abad6698e9072f91e3564a88bf1e56daec3769c35522` | 98705 |
-| 7 | issuer apply: landlord | ✅ | `0x14355ba781eb420ca109d5186e57a523218a27fb11bc3f2a6b018293462e0bfc` | 122138 |
-| 8 | admin approve landlord tier 2 | ✅ | `0x652586a591a2cff6b6b70f80269bc4395582d01ea66032eb4ab1b21bfeefb365` | 53182 |
-| 9 | issuer apply: club | ✅ | `0x614776f31173abbc6a7d70f594490b2ab52135a255739600c03a40ccfb4abda9` | 122090 |
-| 10 | admin approve club tier 1 | ✅ | `0x2bbe6547475b3dd8b158b020df93fa85581aae39749a1a458bf598f331e0c2c2` | 53165 |
-| 11 | issuer apply: platform | ✅ | `0x749f386fffc60342f496266343bdcfca166be215b2ec6935c43a92a3be296af2` | 122138 |
-| 12 | admin approve platform tier 3 | ✅ | `0xf6d6d84b8e1de4cf6daac1eaa229fd0e8f5822787ed96ecfe2fcc484008b2c20` | 53223 |
-| 13 | attest landlord -> alice kind=1 + | ✅ | `0xca28bd4463508ad15cc4f7caa17de8878c70e6a79886022d64bc24116c78b274` | 206504 |
-| 14 | attest landlord -> alice kind=1 + | ✅ | `0x4206fe6ed0820932ffacf9367d9facbfa7dafbea9aeb51f621807286233f8cfb` | 172304 |
-| 15 | attest platform -> alice kind=3 + | ✅ | `0x1c3b094be0cd1cc49476b1e301aeb1368026c21e170b864f6893739e5664b1f1` | 172333 |
-| 16 | attest club -> alice kind=2 + | ✅ | `0x06d5d29435477923ea51a0777bb27be3e019856b810772d53a7103892d9950d5` | 172275 |
-| 17 | attest landlord -> bob kind=1 + | ✅ | `0xb4425967b58cfb4879dc9683fc35d632432c3183df30c9536121907a60e46d5c` | 206504 |
-| 18 | attest landlord -> bob kind=1 + | ✅ | `0x49ce2afffef7a3d44321a3bd9a1872eccbda9ad6e0a821b9c6fba778cb57ef85` | 172304 |
-| 19 | attest club -> bob kind=2 + | ✅ | `0x568e82736e52ca4fae9137b749f327671ce549f52a5f2f33162ce5de02aec87a` | 172263 |
-| 20 | requestContext (alice) | ✅ | `0x65753dc462d46e44e6ed16ebb16518429d8c0043aa4e9f8a9dbb4b7d42f6f0f9` | 67514 |
+| 2 | bind landlord -> meIdKey 8280147250… | ✅ | `0xa9e10a5c37ba62a5f372889cf28953d19da1565660e5af03516c49553ca4a4ba` | 98705 |
+| 3 | bind club -> meIdKey 5546140206… | ✅ | `0xf7356c17b053ec2cc70198cfeec754ce92a18c90e6936ff36a3527d97cd18a60` | 98705 |
+| 4 | bind platform -> meIdKey 3536588725… | ✅ | `0x5a9b2124f854f298a584653fe53c2b401586f068147715cb566cb369e2f08746` | 98693 |
+| 5 | bind alice -> meIdKey 1946897256… | ✅ | `0x36461e73a38a4e4f106a0ce09926b25455280e6542e2b8ffbddbb990ba5c07bc` | 98705 |
+| 6 | bind bob -> meIdKey 1564889511… | ✅ | `0x5d56a52f898f5ab44e8a70180156e4bf3803fb4a41c43de2bba804dbc82c94bb` | 98705 |
+| 7 | issuer apply: landlord | ✅ | `0x14577ee147edac2bfd5788e2c46974a96c76937bf2f93e8d1a4a5ee3df3ef439` | 122138 |
+| 8 | admin approve landlord tier 2 | ✅ | `0xb1678fd3770a75089bf78399235f091e9e2ac80198508409a4703e4539de280a` | 53182 |
+| 9 | issuer apply: club | ✅ | `0x2ab16ba87421646fa58df231f0ca3308a50ba9ddb426735cf299334d9d137832` | 122090 |
+| 10 | admin approve club tier 1 | ✅ | `0x13d61b33b2f48c37162bf60d1ff900bda726571d957dcfba92193b357774af7a` | 53165 |
+| 11 | issuer apply: platform | ✅ | `0x634e7c38638ef4ffbdee0de98e3b8757ecf795f52d0de98a87ae53066760e85a` | 122138 |
+| 12 | admin approve platform tier 3 | ✅ | `0x12003b995a71b97186f750c6cc1feab50ed56dc53d0543fbc8dbaaca6107e8d0` | 53223 |
+| 13 | attest landlord -> alice kind=1 + | ✅ | `0x42feb54b86ffec911468038306f30d46cfaf18845707b5525b8fb0f4d9859ec6` | 206504 |
+| 14 | attest landlord -> alice kind=1 + | ✅ | `0x9df4542988c103a6d9cd127f6d4245c0eac843c429de6bd19102bc6f100cc835` | 172304 |
+| 15 | attest platform -> alice kind=3 + | ✅ | `0xc32dbfc5da4a8130613b1698cb94ea946fe546958006593283d11ba1daed153d` | 172333 |
+| 16 | attest club -> alice kind=2 + | ✅ | `0xd9896c48254057bfcdd306ab5133aca3bd2aef42a94a6cc051452c2db0b42c35` | 172275 |
+| 17 | attest landlord -> bob kind=1 + | ✅ | `0x8ccac57be4c31b1abe486f13ec17ebc62796901e863dee073a4d233a41e77088` | 206504 |
+| 18 | attest landlord -> bob kind=1 + | ✅ | `0x92db809c59c3533da4b83f56f9e28766add6eea8b0b775aaa615196ce4384cc8` | 172304 |
+| 19 | attest club -> bob kind=2 + | ✅ | `0xe7b9526cfd39d862bbafe7cb8fc75c00228cc779af989de8d2fb42d93729e515` | 172275 |
+| 20 | requestContext (alice) | ✅ | `0xdf7e1a8c3a1c48b9703a9189ef7dd0a037191e5bd50d3a997d9e5aa791be0c47` | 67514 |
 | 21 | alice proves score >= 80 in browser-equivalent prover (holder-side score 86) | ✅ |  |  |
-| 22 | alice borrow 10 with 5 collateral (no proof would need 15) | ✅ | `0xd1d160614972072f8fbd16a10ee868937ee36a4045561ca7a2d5cc2d90aca359` | 524395 |
-| 23 | alice repays -> pool writes positive record | ✅ | `0x7c8608e2c7bb9c354234300ae0844246f757b4f3d96bb72d0022f1250a563661` | 289788 |
+| 22 | alice borrow 10 with 5 collateral (no proof would need 15) | ✅ | `0x58bfdff96dcd9f08d990bc23e44a4a0b6018b0beaf8c8c2caf30b34bdef6455a` | 524395 |
+| 23 | alice repays -> pool writes positive record | ✅ | `0xc4b876312cf19a89ca159584ff866789e922645f0291e4626b178d795920faed` | 289788 |
 | 24 | replaying the used proof/context is rejected | ✅ reverted: BadContext |  |  |
-| 25 | requestContext (alice again) | ✅ | `0x277f9556a919fa524e07d16f3cbbb27ab65d199ddc4111db6713f5edbea40408` | 50414 |
+| 25 | requestContext (alice again) | ✅ | `0x3bdb3d905242bd53a31dabed85bef881d09b10112ca913d106cc962f2713efae` | 50414 |
 | 26 | alice re-proves >= 80 after repayment (holder-side score 86 -> 102) | ✅ |  |  |
-| 27 | alice borrows again at 50% | ✅ | `0xde7827dfe6b7639ccb2a4e520bbdb6c5d73e6b1e0cf99a86326ede61cb019357` | 507271 |
-| 28 | alice repays loan 2 | ✅ | `0x854156af3126405fe35bf5168944cb40553a9922c368a4270ecd8e7d1ab9697e` | 289800 |
-| 29 | requestContext (bob) | ✅ | `0x22edec59dea2a8989ef20dbb72387036cf1583acd39ebf08f97ccbb07c281eb9` | 67514 |
+| 27 | alice borrows again at 50% | ✅ | `0x35cbe40a20e525a88bebb4585001d789b822e066e0f02ff22a074bd118237573` | 507283 |
+| 28 | alice repays loan 2 | ✅ | `0xd180c947452dcc2867d8923bbce4bb9c2e7f8114f407445785edeb84b3b7be66` | 289800 |
+| 29 | requestContext (bob) | ✅ | `0x5ac1aad295767a5ac244731b74b5e9d5ed6e63f773019945dfeac8c7538d1c27` | 67514 |
 | 30 | bob proves score >= 60 (holder-side score 70) | ✅ |  |  |
-| 31 | bob borrow 10 at 100% collateral | ✅ | `0x337ec034d60f2db3e8537a9b18e1770413f3f8af4a7a8afb9a4679a56e97e28b` | 507329 |
-| 32 | anyone marks bob's overdue loan as defaulted -> negative record | ✅ | `0x632e0aeedf3a05f16a79d6b13316eb8a4d885cb9943b668a4bdaf4061d410821` | 325541 |
-| 33 | requestContext (bob after default) | ✅ | `0xc1f1ea908be557ed104d1ae5ab685c1959c305ead8ad357807d322af7ec3122d` | 50414 |
+| 31 | bob borrow 10 at 100% collateral | ✅ | `0x41bb229f03ee7eee8b9fed84c6b8d00d1e3147ce9fb4d7c101939735286dc478` | 507341 |
+| 32 | anyone marks bob's overdue loan as defaulted -> negative record | ✅ | `0x38db8e67957dcf9db0cd9e82fb0645f005cdebd7f32572c30424fe2ec6475b9a` | 325541 |
+| 33 | requestContext (bob after default) | ✅ | `0x6a07cba566de68904e8d1843bfacafc604b69707df201d1a10950257698e7888` | 50414 |
 | 34 | bob cannot produce a >= 60 proof after default (holder-side score 70 -> 22) | ✅ circuit constraint fails |  |  |
-| 35 | bind bob's NEW wallet (same ME ID) -> meIdKey 1564889511… | ✅ | `0x174214d185f5110ca4306f6ca3d7810a1e72083ce21c4ddf2c4df65dec43a676` | 81605 |
+| 35 | bind bob's NEW wallet (same ME ID) -> meIdKey 1564889511… | ✅ | `0x8a2b8e08bef273946d63155e0ccc2c2e39604a043ace98653020f4fcdc3c5a29` | 81593 |
 | 36 | new wallet resolves to bob's meIdKey: true; inherited records: 4 | ✅ |  |  |
-| 37 | requestContext (bob new wallet) | ✅ | `0x72c02009c109cae4725689bd854ede7b69fcf906ea5c4c5de8b43a9ed628900a` | 67514 |
+| 37 | requestContext (bob new wallet) | ✅ | `0xe63b7a2d29b14c7e553409f3f85a0df430bcfd661a6e30651421fc44a7a43060` | 67514 |
 | 38 | bob builds a valid-looking proof over his clean pre-default history | ✅ |  |  |
 | 39 | new wallet + stale clean proof is rejected on chain | ✅ reverted: InvalidProof |  |  |
 
 ## 證明產生時間（Node，snarkjs fullProve，N=32）
 
-- 次數 4，中位數 **733 ms**，全部：969, 733, 726, 648 ms
+- 次數 4，中位數 **1747 ms**，全部：2317, 1730, 1747, 1666 ms
 - 瀏覽器內時間另行量測（Phase 4）。
