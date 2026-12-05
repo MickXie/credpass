@@ -49,6 +49,16 @@
   - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
 - [x] Playwright E2E（2026-12-05）：`pnpm --filter @credpass/frontend e2e`，1 passed（7.7 秒）。自己起 anvil :8546 + 後端 :8788 + vite :5175，從瀏覽器 UI 走完綁定 → 申請 → 核准（等級 2 / 3）→ 簽發 4 筆 → 小明分數 ≥ 80、證明借款（抵押 0.5 MEC）→ 還款 → 阿華 150% 借款 → `evm_increaseTime 301` → 標記違約 → 阿華新錢包綁同一 ME ID，看到 1 正 1 負、分數 18、`/lend` 沒有證明選項。`CAPTURE=1` 產生 7 張截圖到 `docs/figures/screens/`
   - 順手修正：切換帳號時 `meIdKey` 會短暫沿用前一個帳號的值（`App.tsx`）
+- [x] 前端視覺改版「簽證頁」（2026-12-05，第 2 位 agent；參考 slapmac.com 的細節密度，但用護照 / 簽證章自己的風格）
+  - 設計系統寫在 `packages/frontend/src/styles.css` 開頭的 token：紙色 #EDF1EA、海軍藍 #142B52、印泥紫 #5A3FA0、金 #B38A2E、青 #0E7A6C；紅 #C8372D 只用在負面 / 違約
+  - 首頁：護照封面打開、三枚章落下、金色「分數 ≥ 80」封印（唯一自動播放的動畫）；「你的下一步」依目前帳號狀態亮起下一步；
+    三個角色區塊各有可操作的小示範（分數錶、試蓋一枚章、抵押比例切換）；「誰看得到什麼」；「試著藏起那筆違約」示範累加器對不上
+  - `/me` 改成護照跨頁（身分頁 + 簽證頁 + MRZ）；`/lend` 三個抵押級距並排、證明流程分步顯示；`/issuer` 申請流程分步
+  - 共用：深色模式（記在 localStorage）、交易 toast、回到頂端、`prefers-reduced-motion`、帳號選單依角色分組、手繪吉祥物
+  - 修正：React effect 回傳 `window.scrollTo` 的 Promise 導致白畫面；手機版護照用 `zoom` 而非 `transform` 避免頁面橫向溢出；
+    `/me` 同步加上 stale guard（切換帳號時舊帳號的同步結果不會蓋掉新帳號）；分數算出前顯示「…」，不再先閃一個假的 50
+  - 驗證：`tsc` 無錯誤、`vite build` 成功、Playwright E2E 1 passed（9.5 秒，選擇器沒改）、`CAPTURE=1` 重新產生 7 張截圖；
+    在瀏覽器檢查淺色 / 深色、1280 寬與 375 寬手機版
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
 ## Phase 5：ME 測試網部署（M1）— 準備中（2026-12-05，第 2 位 agent）
 - [x] `foundry.toml` 加 `bytecode_hash = "none"`：`CredLendPool` deployedBytecode 已不含 IPFS metadata 標記（結尾只剩 solc 0.8.24 的 CBOR），`forge test` 仍 75 pass

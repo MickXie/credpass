@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { formatEther, parseEther, type Address } from "viem";
 import { accumulatorOf, computeScore } from "@credpass/score-spec";
 import { RequireWallet, useApp } from "../App";
 import { ABI, errorText, eventsOf, read, sendTx, short } from "../lib";
 import { syncRecords } from "../records";
 import { proveInWorker } from "../prove";
+import { Icon, Mascot, Steps } from "../ui";
 
 interface Loan {
   borrower: Address;
@@ -119,80 +121,109 @@ function LendPage() {
   const mid = Math.floor(sorted.length / 2);
   const median = sorted.length ? (sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2) : null;
 
+  // Which stage of the proof flow `busy` is in (labels come from borrow()).
+  const STAGES = ["同步紀錄", "取得一次性 context", "在瀏覽器產生證明", "送出借款交易"];
+  const stage = busy.startsWith("同步") ? 0 : busy.startsWith("向借貸池") ? 1 : busy.includes("零知識") ? 2 : busy.startsWith("送出") ? 3 : -1;
+  const tiers = [
+    { th: 0n, title: "不出示證明", note: "任何人都可以", pct: 150n },
+    { th: 60n, title: "分數 ≥ 60", note: "一般信用", pct: 100n },
+    { th: 80n, title: "分數 ≥ 80", note: "良好信用", pct: 50n },
+  ];
+
   return (
     <>
-      <section className="card">
-        <div className="row">
-          <h2>CredLend 借貸池（Demo）</h2>
-          <span className="muted">可借資金 {formatEther(liquidity)} MEC · 借款期限 {Math.round(Number(env.dep.loanDuration) / 60)} 分鐘</span>
+      <section className="panel lend">
+        <div className="lend-head">
+          <div>
+            <h1>CredLend 借貸池（Demo）</h1>
+            <p className="muted">可借資金 {formatEther(liquidity)} MEC，借款期限 {Math.round(Number(env.dep.loanDuration) / 60)} 分鐘。</p>
+          </div>
+          <label className="amount">
+            借款金額（MEC）
+            <input value={amountText} onChange={(e) => setAmountText(e.target.value)} inputMode="decimal" />
+          </label>
         </div>
-        <label>
-          借款金額（MEC）
-          <input value={amountText} onChange={(e) => setAmountText(e.target.value)} inputMode="decimal" />
-        </label>
+
         <div className="tiers">
-          <div className={`tier ${provable === 0n ? "mine" : ""}`}>
-            <h3>不出示證明</h3>
-            <div className="pct">150%</div>
-            <div>抵押 {formatEther(need(150n))} MEC</div>
-            <button className="ghost" disabled={!meIdKey || !!busy || amount === 0n} onClick={() => borrow(false)}>直接借款</button>
-          </div>
-          <div className={`tier ${provable === 60n ? "mine" : ""}`}>
-            <h3>一般信用 · 分數 ≥ 60</h3>
-            <div className="pct">100%</div>
-            <div>抵押 {formatEther(need(100n))} MEC</div>
-          </div>
-          <div className={`tier ${provable === 80n ? "mine" : ""}`}>
-            <h3>良好信用 · 分數 ≥ 80</h3>
-            <div className="pct">50%</div>
-            <div>抵押 {formatEther(need(50n))} MEC</div>
-          </div>
+          {tiers.map((t) => {
+            const mine = provable === t.th;
+            return (
+              <div key={t.title} className={`tier ${mine ? "mine" : ""}`}>
+                {mine && <span className="tag tag-gold tier-badge">{t.th === 0n ? "你目前的條件" : "你的分數夠"}</span>}
+                <h3>{t.title}</h3>
+                <span className="tier-note">{t.note}</span>
+                <div className="tier-bar" style={{ ["--h" as string]: `${Number(t.pct) / 1.5}%` }} aria-hidden="true" />
+                <div className="pct">{t.pct.toString()}%</div>
+                <div>抵押 {formatEther(need(t.pct))} MEC</div>
+                {t.th === 0n && (
+                  <button className="btn-quiet" disabled={!meIdKey || !!busy || amount === 0n} onClick={() => borrow(false)}>直接借款</button>
+                )}
+              </div>
+            );
+          })}
         </div>
+
         {!meIdKey ? (
-          <p className="warn">請先到「持有者」頁綁定 ME ID。</p>
+          <div className="notice">
+            <Mascot mood="wink" size={56} />
+            <div>
+              <strong>還沒綁定 ME ID</strong>
+              <p>綁定之後，紀錄才會算到你身上。</p>
+            </div>
+            <Link to="/me" className="btn-primary">去綁定</Link>
+          </div>
         ) : provable > 0n ? (
-          <div className="row">
-            <button disabled={!!busy || amount === 0n} onClick={() => borrow(true)}>
+          <div className="prove-row">
+            <button className="btn-primary btn-lg" disabled={!!busy || amount === 0n} onClick={() => borrow(true)}>
               {busy ? `${busy}${busy.includes("零知識") ? `（${elapsed} 秒）` : ""}` : `出示證明（分數 ≥ ${provable}）借款，少抵押 ${formatEther(need(150n) - need(provable >= 80n ? 50n : 100n))} MEC`}
             </button>
+            <p className="fine"><Icon name="lock" size={14} /> 借貸方只會知道「是否過門檻」，分數、紀錄內容、正負面都不會公開。</p>
           </div>
         ) : (
           <p className="muted">{score === null ? "紀錄未同步完整，無法產生證明。" : "目前分數未達 60，只能用 150% 抵押借款。"}</p>
         )}
-        {busy && !busy.includes("零知識") && <p className="muted">{busy}</p>}
-        <p className="muted small">借貸方只會知道「是否過門檻」；分數、紀錄內容、正負面都不會公開。{median !== null && ` 本機瀏覽器證明時間中位數 ${(median / 1000).toFixed(2)} 秒（${times.length} 次）。`}</p>
+        {stage >= 0 && (
+          <div className="prove-progress" aria-live="polite">
+            <Steps items={STAGES} current={stage} />
+          </div>
+        )}
+        {busy && stage < 0 && <p className="muted">{busy}</p>}
+        {median !== null && <p className="fine">這台瀏覽器產生證明的時間中位數 {(median / 1000).toFixed(2)} 秒（{times.length} 次）。</p>}
       </section>
 
-      <section className="card">
+      <section className="panel">
         <h3>借款列表</h3>
         {loans.length === 0 ? (
-          <p className="muted">尚無借款。</p>
+          <p className="muted">還沒有人借款。</p>
         ) : (
-          <table>
-            <thead><tr><th>#</th><th>借款人</th><th>本金</th><th>抵押</th><th>抵押率</th><th>到期</th><th>狀態</th><th></th></tr></thead>
-            <tbody>
-              {loans.map((l) => {
-                const mine = l.meIdKey === meIdKey;
-                const overdue = l.status === 1 && now > l.due;
-                return (
-                  <tr key={l.id.toString()} className={mine ? "mine" : ""}>
-                    <td>{l.id.toString()}</td>
-                    <td><code>{short(l.borrower)}</code>{mine && " （我的 ME ID）"}</td>
-                    <td>{formatEther(l.principal)}</td>
-                    <td>{formatEther(l.collateral)}</td>
-                    <td>{l.collateralRatioPct}%</td>
-                    <td>{new Date(Number(l.due) * 1000).toLocaleTimeString("zh-TW")}</td>
-                    <td>{overdue ? <span className="neg">已逾期</span> : STATUS[l.status]}</td>
-                    <td>
-                      {l.status === 1 && l.borrower.toLowerCase() === wallet?.address.toLowerCase() && <button onClick={() => act("repay", l)}>還款</button>}
-                      {overdue && <button className="ghost" onClick={() => act("markDefault", l)}>標記違約</button>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>借款人</th><th>本金</th><th>抵押</th><th>抵押率</th><th>到期</th><th>狀態</th><th></th></tr></thead>
+              <tbody>
+                {loans.map((l) => {
+                  const mine = l.meIdKey === meIdKey;
+                  const overdue = l.status === 1 && now > l.due;
+                  return (
+                    <tr key={l.id.toString()} className={mine ? "mine" : ""}>
+                      <td>{l.id.toString()}</td>
+                      <td><code>{short(l.borrower)}</code>{mine && <span className="tag tag-small">我的 ME ID</span>}</td>
+                      <td>{formatEther(l.principal)}</td>
+                      <td>{formatEther(l.collateral)}</td>
+                      <td>{l.collateralRatioPct}%</td>
+                      <td>{new Date(Number(l.due) * 1000).toLocaleTimeString("zh-TW")}</td>
+                      <td>{overdue ? <span className="status status-bad neg">已逾期</span> : <span className={`status status-${l.status}`}>{STATUS[l.status]}</span>}</td>
+                      <td className="actions">
+                        {l.status === 1 && l.borrower.toLowerCase() === wallet?.address.toLowerCase() && <button className="btn-primary btn-sm" onClick={() => act("repay", l)}>還款</button>}
+                        {overdue && <button className="btn-danger-soft btn-sm" onClick={() => act("markDefault", l)}>標記違約</button>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
+        <p className="fine">逾期未還的借款，任何人都可以標記違約。違約紀錄會寫進借款人的 ME ID，換錢包也帶著走。</p>
       </section>
     </>
   );

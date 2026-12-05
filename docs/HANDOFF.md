@@ -129,6 +129,10 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
   - 自己起 anvil :8546、後端 :8788、vite :5175，不會干擾 :8545 / :8787 / :5174 的 dev-stack。但 `copy-assets` 會覆寫 `public/deployments.json`，跑完 e2e 要重啟自己的 `pnpm dev`。
   - `CAPTURE=1` 會把 7 張截圖寫到 `docs/figures/screens/`（作品說明書、簡報可用）。
   - 不在 CI：前端腳本叫 `e2e` 不叫 `test`，CI 的 `pnpm -r --if-present test` 不會跑到。
+- ✅ 視覺改版「簽證頁」（見 PROGRESS Phase 4）。改 UI 時注意：
+  - E2E 依賴的選擇器與文字不要改：`選擇帳號`（aria-label）、帳號標籤、`.addr[title]`、`.txlog li.ok/.bad`、`.passport`、`.score .big`、`table .pos/.neg`、`.admin tr`、各按鈕文字。
+  - SVG 屬性（`stroke=`、`fill=`）不吃 `var()`，CSS 變數要放 `style`。
+  - React effect 一律用大括號，不要用箭頭函式直接回傳（`window.scrollTo` 在新版 Chromium 會回傳 Promise）。
 - 筆電上量 G6：`/lend` 每次證明的時間存在 `localStorage["credpass:proofTimes"]`，頁面會顯示中位數。PLAN 門檻是筆電 < 10 秒。
 
 ### 4.4 Phase 3 剩餘
@@ -170,8 +174,8 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 packages/score-spec   分數規則 + Poseidon（poseidon-lite）+ meIdKey；SPEC.md 是規格本文
 packages/contracts    Foundry；src/ 六個合約 + backends/ + generated/Groth16Verifier.sol；script/Deploy.s.sol
 packages/circuits     credit.circom（N=32）；src/input.ts 的 buildInput；artifacts/ 已 commit
-packages/backend      Fastify：/registrar/bind-auth、/vault/*、/rpc；src/meid.ts（Mock / SDK provider）
-packages/frontend     Vite + React：pages/Me|Issuer|Lend；prover.worker.ts；records.ts（ECDH/AES-GCM + 紀錄同步）；bind.tsx
+packages/backend      Fastify：/registrar/bind-auth、/vault/*、/rpc；src/meid.ts（Mock / REST provider）
+packages/frontend     Vite + React：pages/Home|Me|Issuer|Lend；ui.tsx（章、護照、分數錶、吉祥物、圖示）；styles.css（設計 token）；prover.worker.ts；records.ts（ECDH/AES-GCM + 紀錄同步）；bind.tsx
 scripts/              e2e.ts（--local / --testnet）、dev-stack.ts
 docs/                 PLAN、PROGRESS、DECISIONS（D-001～D-011）、SECURITY、ZK、E2E-LOCAL、HANDOFF（本檔）
 ```
