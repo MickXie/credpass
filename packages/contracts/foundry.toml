@@ -10,6 +10,9 @@ evm_version = "paris"
 optimizer = true
 optimizer_runs = 200
 via_ir = false
+# Keep build metadata out of deployed bytecode: the default embeds local absolute
+# paths and would make deploys non-reproducible across machines.
+bytecode_hash = "none"
 fs_permissions = [{ access = "read-write", path = "../../deployments" }, { access = "read", path = "./" }]
 
 remappings = [

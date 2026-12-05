@@ -24,7 +24,8 @@ process.on("SIGINT", () => {
 });
 await new Promise((r) => setTimeout(r, 1500));
 
-const out = resolve(root, "deployments/local.json");
+const outRel = "../../deployments/local.json";
+const out = resolve(root, outRel);
 execFileSync("forge", ["script", "script/Deploy.s.sol", "--rpc-url", RPC, "--broadcast"], {
   cwd: resolve(root, "packages/contracts"),
   stdio: "inherit",
@@ -36,7 +37,7 @@ execFileSync("forge", ["script", "script/Deploy.s.sol", "--rpc-url", RPC, "--bro
     POOL_SEED_WEI: (100n * 10n ** 18n).toString(),
     LOAN_DURATION_SEC: process.env.LOAN_DURATION_SEC ?? "300",
     MIN_STAKE_WEI: (10n ** 16n).toString(),
-    DEPLOYMENTS_OUT: out,
+    DEPLOYMENTS_OUT: outRel,
   },
 });
 const dep = JSON.parse(readFileSync(out, "utf8"));

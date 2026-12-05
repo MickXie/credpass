@@ -66,6 +66,20 @@
   - `MEID_PROVIDER=sdk`：**尚未實作**，需要隊伍向主辦方取得官方 SDK（或 ME ID 查詢 API）後填入 `SdkMeIdProvider`。
 - 影響：M1 的硬性要求是「核心功能運行在 ME Network」，合約部署在 chain 400 即滿足；但 PLAN 0.2「ME 應用 25%」需要真實 ME ID 查詢，**這是目前最大的外部阻塞**。
 
+## D-012 ME 測試網水龍頭、地址格式與 ME ID 查詢 API（2026-12-05 實測）
+- 水龍頭：<https://www.mec.me/faucet>（zh-TW 版 `/zh-TW/faucet`）。規則：**每個地址每天 1 次、每次 2 MEC**，UTC 00:00 重置。表單＝Wallet Address、Email、Email 驗證碼；頁面另有「Testnet ME ID」分頁。
+- **地址格式**：`0x…` 會被擋（顯示「ME 鏈地址格式錯誤」）。水龍頭前端（`/_next/static/chunks/pages/[language]/faucet-*.js`）的檢查是 `startsWith("me") && length === 41 && /^[a-zA-Z0-9]+$/`。`me` + 39 字元＝bech32（hrp `me`）編碼 20 bytes，因此 EVM 地址可轉成 `me1…`：`0xee7065461A129c8820D7D364A5107dCc8D7A48A1` → `me1aecx23s6z2wgsgxh6dj22yraejxh5j9prwqsr3`（41 字元，前端格式檢查通過；實際入帳待驗證）。
+- 水龍頭後端 API：`https://mex0xzfdsaofficiagw1.meapi.live/faucet`，端點 `/coins/sendCode`、`/coins/claim`、`/kyc/info`、`/kyc/auth`。`/coins/claim` 需要 email 驗證碼＋人機驗證（Cloudflare Turnstile／Aliyun captcha），**無法全自動**，必須由人完成收信與驗證。
+- **ME ID 查詢（D-011 的替代管道，未完全驗證）**：`GET /faucet/kyc/info?address=<0x…>` 免驗證回傳
+  `{"address":…,"authLevel":"UNVERIFIED_AUTH","did":null,…}`。地址通過測試網 KYC 後 `did` 應有值（推測為 `did:me:…`）。
+  這是目前找到唯一公開、免金鑰的「地址 → ME ID」查詢介面；要有已 KYC 的地址才能確認回傳格式。
+- 影響：Phase 5 部署前要先用 `me1…` 格式在水龍頭領 2 MEC（每地址每天一次，8 個測試錢包要 8 次或由 deployer 轉帳）。
+
+## D-013 Windows 上 forge 寫入 deployments 的兩個坑（2026-12-05 實測）
+- **`fs_permissions` 的目錄必須先存在**：`deployments/` 是 gitignored，clone 下來沒有這個資料夾，`vm.writeJson` 會直接 revert（`path … is not allowed to be accessed for write operations`）。目前 `scripts/e2e.ts`、`scripts/dev-stack.ts` 會在部署前先建立；手動跑 `forge script` 前也要 `mkdir deployments`。
+- **`DEPLOYMENTS_OUT` 用相對於 `packages/contracts` 的路徑**（例如 `../../deployments/local.json`）：Foundry 1.10.1 在 Windows 對絕對路徑（`C:\…`）也會拒絕寫入。
+- **Groth16 verifier 的 bytecode metadata**：`packages/contracts/foundry.toml` 已加 `bytecode_hash = "none"`，避免 metadata 把本機絕對路徑寫進鏈上 bytecode；改後 `forge test` 仍 75 pass。
+
 ## 待決（Phase 0 尚未完成的項目，需要隊員帳號 / 測試幣）
 - [ ] **ME ID SDK 來源**（D-011）：向主辦方 / Meta Earth 團隊取得。
 - [ ] **測試網 MEC**：需要有餘額的部署者帳號才能部署 Hello 合約與確認 MEC 在 EVM 中的小數位數（預期 18）。

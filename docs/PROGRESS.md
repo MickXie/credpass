@@ -48,7 +48,14 @@
   - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
 - [ ] Playwright E2E
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
-## Phase 5：ME 測試網部署（M1）— 未開始
+## Phase 5：ME 測試網部署（M1）— 準備完成，等測試 MEC 入帳（2026-12-05）
+- [x] 產生 8 組全新測試錢包（deployer / registrar / 3 簽發方 / 2 持有者 / 新錢包），`.env` 已填好（`.env` 不 commit；地址見 `.env` 開頭註解）
+- [x] `foundry.toml` 加 `bytecode_hash = "none"`（不再把本機絕對路徑寫進 metadata）；`forge test` 仍 **75 pass**
+- [x] 水龍頭與地址格式查清（D-012）：`0x…` 會被擋，要用 bech32 `me1…`（41 字元）；每地址每天 1 次、每次 2 MEC，需 email 驗證碼＋人機驗證
+- [x] `e2e:testnet` 的 legacy gas（`type: legacy` + `eth_gasPrice`）與 Windows 上 `DEPLOYMENTS_OUT` 路徑問題已修；`deployments/.gitkeep` 讓資料夾一定存在（D-013）
+- [x] 修正後本機 `e2e:local` 重跑：**全部步驟符合預期**（`docs/E2E-LOCAL.md` 已重新產生）
+- [ ] 等 2 MEC 入帳 → `pnpm --filter @credpass/scripts e2e:testnet`（會寫 `deployments/me-testnet.json` 與 `docs/EVIDENCE.md`）
+
 ## Phase 6：評測與加分（M2）— 未開始
 ## Phase 7：文件與展示 — 進行中（2026-12-05）
 - [x] `README.md`：問題、累加器設計、架構、實測數字（附出處）、快速開始、信任假設與限制

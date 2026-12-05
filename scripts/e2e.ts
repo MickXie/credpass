@@ -119,10 +119,15 @@ async function run() {
   });
   const pc = createPublicClient({ chain, transport: http(RPC) });
   const wallet = (a: PrivateKeyAccount) => createWalletClient({ account: a, chain, transport: http(RPC) });
-  console.log(`chain ${chainId} via ${RPC}`);
+  // ME testnet (Go EVM, chain 400) rejects EIP-1559 fee discovery; send legacy
+  // transactions priced at the node's eth_gasPrice instead.
+  const fee = LOCAL ? {} : { type: "legacy" as const, gasPrice: await pc.getGasPrice() };
+  console.log(`chain ${chainId} via ${RPC}${LOCAL ? "" : ` (legacy gasPrice ${fee.gasPrice} wei)`}`);
 
   // ---------------------------------------------------------------- deploy
-  const outPath = resolve(root, LOCAL ? "deployments/local.json" : "deployments/me-testnet.json");
+  const outFile = LOCAL ? "local.json" : "me-testnet.json";
+  const outPathRel = `../../deployments/${outFile}`; // relative to packages/contracts (forge cwd)
+  const outPath = resolve(root, "deployments", outFile);
   const registrar = privateKeyToAccount(acct.registrarPk);
   const t0 = Date.now();
   execFileSync(
@@ -139,7 +144,7 @@ async function run() {
         POOL_SEED_WEI: (30n * UNIT).toString(),
         LOAN_DURATION_SEC: String(LOAN_DURATION),
         MIN_STAKE_WEI: (UNIT / 100n).toString(),
-        DEPLOYMENTS_OUT: outPath,
+        DEPLOYMENTS_OUT: outPathRel,
       },
     },
   );
@@ -157,7 +162,7 @@ async function run() {
     value?: bigint,
   ): Promise<TransactionReceipt> {
     const started = Date.now();
-    const hash = await wallet(who).writeContract({ address, abi, functionName, args, value, chain } as never);
+    const hash = await wallet(who).writeContract({ address, abi, functionName, args, value, chain, ...fee } as never);
     const receipt = await pc.waitForTransactionReceipt({ hash });
     log({ label, hash, gasUsed: receipt.gasUsed, ok: receipt.status === "success", ms: Date.now() - started });
     if (receipt.status !== "success") throw new Error(`${label} reverted`);
@@ -185,7 +190,7 @@ async function run() {
       const bal = await pc.getBalance({ address: a.address });
       const want = n === "alice" || n === "bob" || n === "bobNew" ? 20n * UNIT : UNIT;
       if (bal < want) {
-        const hash = await wallet(acct.deployer).sendTransaction({ to: a.address, value: want - bal, chain } as never);
+        const hash = await wallet(acct.deployer).sendTransaction({ to: a.address, value: want - bal, chain, ...fee } as never);
         await pc.waitForTransactionReceipt({ hash });
         log({ label: `fund ${n}`, hash, ok: true });
       }
