@@ -40,7 +40,7 @@
 | 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；Playwright E2E 1 passed（`pnpm --filter @credpass/frontend e2e`）；**缺筆電 G6** |
 | 5 測試網部署 | 準備中 | `bytecode_hash = "none"` 已加；全新 clone 部署失敗已修（`deployments/.gitkeep`）；仍卡私鑰：使用者有 ME ID 錢包，建議用 `cast wallet new` 開部署專用錢包，再從 ME 錢包轉測試 MEC |
 | 6 評測 / 加分 | ❌ 未開始 | |
-| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書；缺截圖、影片、簡報、待補數據 |
+| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書、7 張截圖、13 頁簡報（連結見 PROGRESS Phase 7）；缺影片、待補數據 |
 
 驗證指令：
 
@@ -119,10 +119,9 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
   - 測試網 `EVIDENCE.md`
   - Sybil（`EVALUATION.md`、`docs/figures/sybil.png`）
   - 筆電 G6
-  - 截圖
   - 團隊分工：要問使用者
 - 測試網部署後要更新：README 的「目前狀態」與進度表、作品說明書 G1 / §4.6 / §5.4。
-- 還沒做：截圖、展示影片、簡報、提交 tag `v1.0-submission`。
+- 還沒做：展示影片、提交 tag `v1.0-submission`。簡報第 12 頁的進度要跟著更新。
 
 ### 4.3 Phase 4 收尾
 - ✅ Playwright E2E（第 2 位 agent）：`pnpm --filter @credpass/frontend e2e`（要有 anvil / forge 在 PATH；第一次要 `npx playwright install chromium`）。

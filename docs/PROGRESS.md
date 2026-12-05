@@ -72,5 +72,9 @@
 - [x] `docs/DEMO.md`：3 分鐘台上流程、事前準備、備援、評審 Q&A（流程已在本機實際走過）
 - [x] `scripts/seed-demo.ts`（`seed:demo`）：預先建好 3 個簽發方與阿華的違約紀錄；在全新 dev:stack 上驗證通過
 - [x] `docs/作品說明書.md` 草稿（PLAN §12 大綱）；Sybil、測試網、筆電 G6、截圖、團隊分工標為「⏳ 待補」
-- [ ] 系統截圖 `docs/figures/`、展示影片、簡報
+- [x] 系統截圖：`docs/figures/screens/` 7 張，由 Playwright `CAPTURE=1` 從實際流程產生（2026-12-05）
+- [x] 簡報（2026-12-05）：13 頁，與網頁同一套「簽證頁」視覺；每頁附講稿；數字全部取自本表與 `docs/ZK.md`
+  - 位置：Claude Slides 簡報 https://claude.ai/artifact/NKEhq7xCCZjUWu4mutqH99 （目前只有擁有者看得到，要給隊友請在簡報頁按 Share）
+  - 封面與結尾的 `[隊伍名稱]` 待填；測試網部署完成後要把第 12 頁「還要做」改成已完成
+- [ ] 展示影片
 - [ ] 提交前打 tag（`v1.0-submission`）
