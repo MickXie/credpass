@@ -36,8 +36,8 @@
 | 0 可行性 | 大部分完成 | chainId 400、BN254 預編譯可用、EVM 要用 `paris`（`docs/DECISIONS.md` D-001～D-003） |
 | 1 分數規格 + 合約 | ✅ | `forge test` 75 pass；核心合約行覆蓋率 100% |
 | 2 ZK 電路 | ✅ | 35,435 條約束；G4 1000/1000、G3 320/320；`docs/ZK.md` |
-| 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；**缺 Indexer、Vault 取件驗證、Docker、真實 ME ID 查詢** |
-| 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；**缺 Playwright、筆電 G6** |
+| 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；**缺 Indexer、Vault 取件驗證、Docker、真實 ME ID 查詢**（已找到 REST 查法並實測，見 D-012，provider 待實作） |
+| 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；Playwright E2E 1 passed（`pnpm --filter @credpass/frontend e2e`）；**缺筆電 G6** |
 | 5 測試網部署 | 準備中 | `bytecode_hash = "none"` 已加；全新 clone 部署失敗已修（`deployments/.gitkeep`）；仍卡私鑰：使用者有 ME ID 錢包，建議用 `cast wallet new` 開部署專用錢包，再從 ME 錢包轉測試 MEC |
 | 6 評測 / 加分 | ❌ 未開始 | |
 | 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書；缺截圖、影片、簡報、待補數據 |
@@ -125,9 +125,10 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 - 還沒做：截圖、展示影片、簡報、提交 tag `v1.0-submission`。
 
 ### 4.3 Phase 4 收尾
-- Playwright E2E：`packages/frontend/e2e/`，起 dev-stack + vite。
-  - 流程：選帳號 → 綁定 → 申請 → 管理員核准 → 簽發 → 證明借款 → 還款 → 違約（`evm_increaseTime`）→ 新錢包看到負面紀錄。
-  - 第一位 agent 曾在瀏覽器 console 用 JS 自動點過這整條流程，按鈕文字可當 selector：「綁定 ME ID」「申請成為簽發方」「核准」「簽發」「出示證明」「直接借款」「還款」「標記違約」。
+- ✅ Playwright E2E（第 2 位 agent）：`pnpm --filter @credpass/frontend e2e`（要有 anvil / forge 在 PATH；第一次要 `npx playwright install chromium`）。
+  - 自己起 anvil :8546、後端 :8788、vite :5175，不會干擾 :8545 / :8787 / :5174 的 dev-stack。但 `copy-assets` 會覆寫 `public/deployments.json`，跑完 e2e 要重啟自己的 `pnpm dev`。
+  - `CAPTURE=1` 會把 7 張截圖寫到 `docs/figures/screens/`（作品說明書、簡報可用）。
+  - 不在 CI：前端腳本叫 `e2e` 不叫 `test`，CI 的 `pnpm -r --if-present test` 不會跑到。
 - 筆電上量 G6：`/lend` 每次證明的時間存在 `localStorage["credpass:proofTimes"]`，頁面會顯示中位數。PLAN 門檻是筆電 < 10 秒。
 
 ### 4.4 Phase 3 剩餘
@@ -156,8 +157,9 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 
 ## 6. 需要使用者 / 隊員提供（沒有就跳過，不要捏造）
 - **有測試 MEC 的部署者私鑰**：M1 的阻塞點。
-- **ME ID 查詢方式**：npm 上的 `meta-earth-js-sdk` 已在 2026-02-12 下架（D-011）。需要主辦方提供 SDK 或 API。
-  - 介面已預留：`packages/backend/src/meid.ts` 的 `SdkMeIdProvider`，目前會丟錯。
+- **ME ID 查詢方式**：✅ 已解決查法。SDK 雖然下架（D-011），但它只是對節點 REST API 發 GET，測試網 `http://118.175.0.249:1317` 可以直接查（D-012）。
+  - 下一步：在 `packages/backend/src/meid.ts` 實作 REST provider（0x → bech32 `me1…` → 子帳號查詢 → 主帳號查詢），取代會丟錯的 `SdkMeIdProvider`。
+  - 仍需要：隊員真實 ME ID（已綁 ETH 子帳號），做一次端到端綁定驗證。
 - 隊員真實 ME ID 帳號。
 - 要參加 BEACON 還是 HARBOR。
 - 是否安裝 Docker。

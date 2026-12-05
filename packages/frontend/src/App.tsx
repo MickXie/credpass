@@ -53,9 +53,17 @@ export default function App() {
   const refresh = useCallback(() => setTick((t) => t + 1), []);
   const log = useCallback((l: TxLog) => setLogs((xs) => [l, ...xs].slice(0, 30)), []);
 
+  // Clear the previous account's key on switch so nothing acts on a stale meIdKey while the lookup is in flight.
+  useEffect(() => setMeIdKey(0n), [wallet]);
   useEffect(() => {
-    if (!env || !wallet) return setMeIdKey(0n);
-    read<bigint>(env, env.dep.IdentityRegistry, ABI.IdentityRegistry, "meIdKeyOf", [wallet.address]).then(setMeIdKey);
+    if (!env || !wallet) return;
+    let stale = false;
+    read<bigint>(env, env.dep.IdentityRegistry, ABI.IdentityRegistry, "meIdKeyOf", [wallet.address]).then((k) => {
+      if (!stale) setMeIdKey(k);
+    });
+    return () => {
+      stale = true;
+    };
   }, [env, wallet, tick]);
 
   if (err) return <div className="page"><div className="card error">{err}</div></div>;

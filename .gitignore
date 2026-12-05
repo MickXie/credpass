@@ -30,3 +30,8 @@ deployments/local.json
 packages/frontend/public/zk/
 packages/frontend/public/deployments.json
 packages/frontend/src/generated/
+
+# Playwright E2E
+deployments/e2e.json
+packages/frontend/test-results/
+packages/frontend/playwright-report/

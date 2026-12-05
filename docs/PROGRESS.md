@@ -30,7 +30,7 @@
 
 ## Phase 3：後端 — 進行中
 - [x] Registrar（錢包簽訊息驗證 → ME ID 查詢 → EIP-712 Bind 簽章）、Issuer helper、Vault（只存密文）、RPC Proxy（白名單），11 個測試通過
-- [ ] ME ID 真實查詢（SDK 已下架，D-011）
+- [ ] ME ID 真實查詢：SDK 下架（D-011），但已找到可直接查的節點 REST API 並實測（D-012），provider 尚未實作
 - [ ] Indexer、Vault 取件簽章驗證、合約↔後端 EIP-712 整合測試、Docker
 ## Phase 4：前端 — 進行中
 - [x] **本機端對端腳本（真證明）**：`pnpm --filter @credpass/scripts e2e:local` → 39/39 步驟符合預期（`docs/E2E-LOCAL.md`）
@@ -46,7 +46,8 @@
     → 阿華新錢包綁同一 ME ID，看到違約負面紀錄、分數 2
   - **瀏覽器證明時間 10 次中位數 717.5 ms**（32 核桌機；見 `docs/ZK.md` §4；筆電待量）
   - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
-- [ ] Playwright E2E
+- [x] Playwright E2E（2026-12-05）：`pnpm --filter @credpass/frontend e2e`，1 passed（7.7 秒）。自己起 anvil :8546 + 後端 :8788 + vite :5175，從瀏覽器 UI 走完綁定 → 申請 → 核准（等級 2 / 3）→ 簽發 4 筆 → 小明分數 ≥ 80、證明借款（抵押 0.5 MEC）→ 還款 → 阿華 150% 借款 → `evm_increaseTime 301` → 標記違約 → 阿華新錢包綁同一 ME ID，看到 1 正 1 負、分數 18、`/lend` 沒有證明選項。`CAPTURE=1` 產生 7 張截圖到 `docs/figures/screens/`
+  - 順手修正：切換帳號時 `meIdKey` 會短暫沿用前一個帳號的值（`App.tsx`）
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
 ## Phase 5：ME 測試網部署（M1）— 準備中（2026-12-05，第 2 位 agent）
 - [x] `foundry.toml` 加 `bytecode_hash = "none"`：`CredLendPool` deployedBytecode 已不含 IPFS metadata 標記（結尾只剩 solc 0.8.24 的 CBOR），`forge test` 仍 75 pass
