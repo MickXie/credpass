@@ -36,7 +36,7 @@
 | 0 可行性 | 大部分完成 | chainId 400、BN254 預編譯可用、EVM 要用 `paris`（`docs/DECISIONS.md` D-001～D-003） |
 | 1 分數規格 + 合約 | ✅ | `forge test` 75 pass；核心合約行覆蓋率 100% |
 | 2 ZK 電路 | ✅ | 35,435 條約束；G4 1000/1000、G3 320/320；`docs/ZK.md` |
-| 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；**缺 Indexer、Vault 取件驗證、Docker、真實 ME ID 查詢**（已找到 REST 查法並實測，見 D-012，provider 待實作） |
+| 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；真實 ME ID 查詢已實作（`MEID_PROVIDER=rest`，D-012），21 tests；**缺 Indexer、Vault 取件驗證、Docker、真實帳號正向綁定** |
 | 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；Playwright E2E 1 passed（`pnpm --filter @credpass/frontend e2e`）；**缺筆電 G6** |
 | 5 測試網部署 | 準備中 | `bytecode_hash = "none"` 已加；全新 clone 部署失敗已修（`deployments/.gitkeep`）；仍卡私鑰：使用者有 ME ID 錢包，建議用 `cast wallet new` 開部署專用錢包，再從 ME 錢包轉測試 MEC |
 | 6 評測 / 加分 | ❌ 未開始 | |
@@ -158,7 +158,8 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 ## 6. 需要使用者 / 隊員提供（沒有就跳過，不要捏造）
 - **有測試 MEC 的部署者私鑰**：M1 的阻塞點。
 - **ME ID 查詢方式**：✅ 已解決查法。SDK 雖然下架（D-011），但它只是對節點 REST API 發 GET，測試網 `http://118.175.0.249:1317` 可以直接查（D-012）。
-  - 下一步：在 `packages/backend/src/meid.ts` 實作 REST provider（0x → bech32 `me1…` → 子帳號查詢 → 主帳號查詢），取代會丟錯的 `SdkMeIdProvider`。
+  - ✅ 已實作：`packages/backend/src/meid.ts` 的 `RestMeIdProvider`，後端設 `MEID_PROVIDER=rest` 即可（`.env.example` 已更新）。即時測試：`ME_LIVE=1 pnpm --filter @credpass/backend test`。
+  - 測試網部署時，後端要用 `rest`；但 `e2e:testnet` 的角色是新產生的金鑰、沒有 ME ID，腳本內仍用 mock，文件要誠實標註。
   - 仍需要：隊員真實 ME ID（已綁 ETH 子帳號），做一次端到端綁定驗證。
 - 隊員真實 ME ID 帳號。
 - 要參加 BEACON 還是 HARBOR。

@@ -63,7 +63,7 @@
 - `npm view meta-earth-js-sdk` → `E404 Unpublished on 2026-02-12`。網路搜尋也找不到公開的 JS SDK 或 `getMeIdByAddress` 的文件。
 - **決策**：Registrar 透過 `MeIdProvider` 介面查 ME ID（`packages/backend/src/meid.ts`）。
   - `MEID_PROVIDER=mock`（預設）：每個地址都有 ME ID（DID = `did:me:mock:<addr>`），`MEID_ALIASES` 可把多個地址指到同一個 DID，用來示範換錢包。
-  - `MEID_PROVIDER=sdk`：**尚未實作**，需要隊伍向主辦方取得官方 SDK（或 ME ID 查詢 API）後填入 `SdkMeIdProvider`。
+  - `MEID_PROVIDER=sdk`：原本尚未實作。**已由 D-012 的 `RestMeIdProvider` 取代**（`sdk` 保留為 `rest` 的別名）。
 - 影響：M1 的硬性要求是「核心功能運行在 ME Network」，合約部署在 chain 400 即滿足；但 PLAN 0.2「ME 應用 25%」需要真實 ME ID 查詢，**這是目前最大的外部阻塞**。
 
 ## D-012 ME ID 可以直接查節點 REST API，不需要 SDK（2026-12-05 實測）
@@ -79,7 +79,10 @@
   - `GET /metaearth/kyc/DIDs` 可列出真實 DID。以 DID `1788228745701` 測，三種查詢都回同一筆 `info`：`did`、`address`（me1 主帳號）、`pubkey`、`status = DID_STATUS_ACTIVE`、`regionId`、`kycLevel = KYC_LEVEL_TWO`、`sub_account`。
   - **`sub_account` 參數必須用 bech32（`me1…`）**：同一個子帳號用 0x 格式（`0x277c…a9b4`）查會失敗。0x 與 me1 是同一組 20 bytes 的兩種編碼，後端要先轉換。
   - 真實 DID 的主帳號公鑰是 `/cosmos.crypto.secp256k1.PubKey`（Cosmos 金鑰，不能簽 EVM 交易），EVM 錢包要以「子帳號」綁到 ME ID（`metaearth.kyc` 的 `MsgCreateSubAccount`）。
-- **決策**：新增 REST 版 provider 取代 `SdkMeIdProvider`：0x 錢包 → bech32 → 先查子帳號，再退回查主帳號；只接受 `DID_STATUS_ACTIVE`。D-011 的阻塞因此解除，但還需要隊員真實帳號（已綁 ETH 子帳號）做一次端到端驗證。
+- **決策（已實作）**：`packages/backend/src/meid.ts` 的 `RestMeIdProvider`（`MEID_PROVIDER=rest`，`ME_REST_URL` 預設 `http://118.175.0.249:1317`）：0x 錢包 → bech32 `me1…`（`@scure/base`）→ 先查子帳號，查不到再查主帳號；只接受 `DID_STATUS_ACTIVE`；`meIdKey = meIdKeyFromDid("did:me:" + did)`。
+  - 只有節點明確回「DID not found / failed to get DID by sub-account」才算沒有 ME ID；連線失敗、逾時（8 秒）、其他 HTTP 錯誤一律丟錯，Registrar 回 **502**，避免節點故障被誤判成「沒有 ME ID」。
+  - 驗證：`test/meid.rest.test.ts` 7 個單元測試 + 2 個即時測試（`ME_LIVE=1`，對測試網：已知子帳號查到 DID 1788228745701、未使用地址回沒有 ME ID）；以 `MEID_PROVIDER=rest` 啟動真正的 server，沒有 ME ID 的錢包請求綁定得到 403。
+  - 還需要：隊員真實帳號（已綁 ETH 子帳號）走一次「查到 → 簽 Bind → 鏈上綁定」的正向流程。
 - 掃描：最近 319 筆交易中 316 筆是 `MsgEthereumTx`、3 筆 `metaearth.rollapp.MsgUpdateState`；熱門 EVM 合約的 bytecode 都沒有 ME ID 相關 selector，ME ID 不是 EVM 合約。
 
 ## 待決（Phase 0 尚未完成的項目，需要隊員帳號 / 測試幣）

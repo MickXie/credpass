@@ -2,7 +2,7 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { createPublicClient, http, parseAbi, type Hex } from "viem";
 import { buildApp } from "./app.js";
-import { MockMeIdProvider, SdkMeIdProvider, parseAliases } from "./meid.js";
+import { MockMeIdProvider, RestMeIdProvider, parseAliases } from "./meid.js";
 
 const rpcUrl = process.env.ME_RPC_URL ?? "http://127.0.0.1:8545";
 const deployments = JSON.parse(readFileSync(process.env.DEPLOYMENTS_FILE ?? "../../deployments/local.json", "utf8"));
@@ -13,8 +13,12 @@ const identityAbi = parseAbi([
   "function meIdKeyOf(address) view returns (uint256)",
 ]);
 
+// "rest" queries the ME hub's REST API for real (D-012); "sdk" is kept as an alias of "rest" for old .env files.
+const provider = process.env.MEID_PROVIDER ?? "mock";
 const meId =
-  process.env.MEID_PROVIDER === "sdk" ? new SdkMeIdProvider() : new MockMeIdProvider(parseAliases(process.env.MEID_ALIASES));
+  provider === "rest" || provider === "sdk"
+    ? new RestMeIdProvider(process.env.ME_REST_URL ?? "http://118.175.0.249:1317")
+    : new MockMeIdProvider(parseAliases(process.env.MEID_ALIASES));
 
 const app = buildApp({
   registrarPrivateKey: process.env.REGISTRAR_PRIVATE_KEY as Hex,

@@ -94,7 +94,13 @@ export function buildApp(cfg: AppConfig): FastifyInstance {
       const valid = await verifyMessage({ address: account, message: bindRequestMessage(account, issuedAt), signature });
       if (!valid) return reply.code(401).send({ error: "signature does not match address" });
 
-      const rec = await cfg.meId.lookupByEvmAddress(account);
+      let rec;
+      try {
+        rec = await cfg.meId.lookupByEvmAddress(account);
+      } catch (e) {
+        req.log.error(e, "ME ID lookup failed");
+        return reply.code(502).send({ error: "ME ID lookup unavailable, try again later" });
+      }
       if (!rec.hasMeId) return reply.code(403).send({ error: "address has no ME ID" });
       const meIdKey = meIdKeyOf(rec);
 

@@ -30,7 +30,8 @@
 
 ## Phase 3：後端 — 進行中
 - [x] Registrar（錢包簽訊息驗證 → ME ID 查詢 → EIP-712 Bind 簽章）、Issuer helper、Vault（只存密文）、RPC Proxy（白名單），11 個測試通過
-- [ ] ME ID 真實查詢：SDK 下架（D-011），但已找到可直接查的節點 REST API 並實測（D-012），provider 尚未實作
+- [x] ME ID 真實查詢：`RestMeIdProvider`（`MEID_PROVIDER=rest`）直接查節點 REST API（D-012）。後端 21 pass + 2 個即時測試對測試網通過；Registrar 查詢失敗時回 502
+- [ ] 用隊員真實 ME ID（已綁 ETH 子帳號）走一次正向綁定
 - [ ] Indexer、Vault 取件簽章驗證、合約↔後端 EIP-712 整合測試、Docker
 ## Phase 4：前端 — 進行中
 - [x] **本機端對端腳本（真證明）**：`pnpm --filter @credpass/scripts e2e:local` → 39/39 步驟符合預期（`docs/E2E-LOCAL.md`）

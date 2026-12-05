@@ -86,6 +86,15 @@ describe("registrar", () => {
     expect(res.statusCode).toBe(403);
   });
 
+  it("answers 502 (not 403) when the ME ID lookup itself fails", async () => {
+    const app = makeApp({
+      meId: { name: "down", lookupByEvmAddress: async () => Promise.reject(new Error("ME ID lookup failed: fetch failed")) },
+    });
+    const res = await app.inject({ method: "POST", url: "/registrar/bind-auth", payload: await bindBody(user) });
+    expect(res.statusCode).toBe(502);
+    expect(res.json().error).toMatch(/ME ID lookup unavailable/);
+  });
+
   it("validates input", async () => {
     const app = makeApp();
     const res = await app.inject({ method: "POST", url: "/registrar/bind-auth", payload: { evmAddress: "0x12" } });

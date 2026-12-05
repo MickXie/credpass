@@ -120,7 +120,8 @@ pnpm --filter @credpass/scripts e2e:testnet    # 部署 + 全流程 → deployme
 
 照實寫出，不隱藏：
 - **Registrar 信任點**：合約無法直接查詢 ME ID，綁定授權由後端確認後以 EIP-712 簽章。
-  - npm 上的 `meta-earth-js-sdk` 已下架（`docs/DECISIONS.md` D-011），目前 Demo 用 mock 查詢。
+  - npm 上的 `meta-earth-js-sdk` 已下架（D-011）。後端改為直接查 ME 節點的 REST API（`MEID_PROVIDER=rest`，D-012），已用測試網上的真實 DID 驗證查詢結果。
+  - 本機 Demo 的帳號是 anvil 測試金鑰，鏈上沒有 ME ID，所以本機仍用 mock；以隊員真實 ME ID 走完整綁定：⏳ 待補。
 - **簽發方審核**：由管理員核准。簽發方須有 ME ID、質押 MEC，違規可停權、沒收質押。
 - **Trusted setup**：Groth16 使用公開的 Powers of Tau，加上 1 次隊內 contribution。正式上線需要多方儀式。
 - **上限與可見資訊**：
