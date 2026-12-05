@@ -24,8 +24,10 @@ process.on("SIGINT", () => {
 });
 await new Promise((r) => setTimeout(r, 1500));
 
+// Foundry resolves DEPLOYMENTS_OUT relative to its cwd (packages/contracts), while
+// our own reads are relative to the repo root. Keep both spellings explicit.
 const outRel = "../../deployments/local.json";
-const out = resolve(root, outRel);
+const out = resolve(root, "deployments/local.json");
 execFileSync("forge", ["script", "script/Deploy.s.sol", "--rpc-url", RPC, "--broadcast"], {
   cwd: resolve(root, "packages/contracts"),
   stdio: "inherit",

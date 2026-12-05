@@ -114,8 +114,9 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 - 還標「⏳ 待補」、只能用實際輸出填的：
   - Sybil（`EVALUATION.md`、`docs/figures/sybil.png`）→ 對照實驗還沒跑
   - 筆電 G6（`localStorage["credpass:proofTimes"]`，`/lend` 頁會顯示中位數）
-  - 截圖、展示影片、簡報
+  - 展示影片、簡報
   - 團隊分工：要問使用者
+- 截圖已完成（2026-12-05）：`docs/figures/` 的 5 張圖，已嵌入作品說明書 §5.1。重拍方式：`dev:stack` → `seed:demo` → 前端，依 DEMO.md 走一次。
 - 提交前：打 tag `v1.0-submission`。
 
 ### 4.3 Phase 4 收尾

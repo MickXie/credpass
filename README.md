@@ -65,6 +65,16 @@ flowchart LR
 | 前端（Vite + React + viem，全中文） | `packages/frontend` |
 | 端對端腳本、本機開發環境 | `scripts/` |
 
+## 畫面
+
+| 持有者：信用護照（分數 82） | 借貸：出示證明後 50% 抵押 |
+| --- | --- |
+| ![護照](docs/figures/passport.png) | ![借貸](docs/figures/lend.png) |
+
+| 簽發方：簽發履約紀錄 | 違約後：分數 18 |
+| --- | --- |
+| ![簽發方](docs/figures/issuer.png) | ![違約](docs/figures/passport-default.png) |
+
 ## 實測結果
 
 以下數字都來自 repo 內的腳本輸出，出處在最後一欄。
