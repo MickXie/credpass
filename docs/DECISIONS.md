@@ -63,7 +63,7 @@
 - `npm view meta-earth-js-sdk` → `E404 Unpublished on 2026-02-12`。網路搜尋也找不到公開的 JS SDK 或 `getMeIdByAddress` 的文件。
 - **決策**：Registrar 透過 `MeIdProvider` 介面查 ME ID（`packages/backend/src/meid.ts`）。
   - `MEID_PROVIDER=mock`（預設）：每個地址都有 ME ID（DID = `did:me:mock:<addr>`），`MEID_ALIASES` 可把多個地址指到同一個 DID，用來示範換錢包。
-  - `MEID_PROVIDER=sdk`：**尚未實作**，需要隊伍向主辦方取得官方 SDK（或 ME ID 查詢 API）後填入 `SdkMeIdProvider`。
+  - `MEID_PROVIDER=sdk`：原本尚未實作。**已由 D-015 的 `RestMeIdProvider` 取代**（`sdk` 保留為 `rest` 的別名）。
 - 影響：M1 的硬性要求是「核心功能運行在 ME Network」，合約部署在 chain 400 即滿足；但 PLAN 0.2「ME 應用 25%」需要真實 ME ID 查詢，**這是目前最大的外部阻塞**。
 
 ## D-012 ME 測試網水龍頭、地址格式與 ME ID 查詢 API（2026-12-05 實測）
@@ -92,8 +92,27 @@
 - 部署花費：2 MEC 足夠（8 個帳號各轉 0.05 MEC + 借貸池 seed 0.3 MEC + 部署與 39 步交易，gasPrice 7 wei 下總計 < 0.1 MEC）。
   - `.env` 的 `E2E_UNIT_WEI` 已從 `1e16` 調成 `1e15`，讓 39 步流程的轉帳總額落在 2 MEC 內。
 
+## D-015 ME ID 可以直接查節點 REST API，不需要 SDK（2026-12-05 實測）
+- 來源：`meta-earth-js-sdk` 的原始碼仍在 GitHub（`openmetaearth/meta-earth-js-sdk`，最後 commit a56f3e9，2026-09-14）。`src/api/identity.ts` 的三個查詢都只是對 Cosmos REST（gRPC-gateway）發 GET；SDK 的測試網設定 `restfulUrl` 就是 `http://118.175.0.249:1317`（與本專案用的 EVM RPC 同一台）。
+  | SDK 函式 | REST 路徑 |
+  | --- | --- |
+  | `getMeIdByAddress(me1…)` | `GET /metaearth/did/did?address=` |
+  | `getMeIdByDid(did)` | `GET /metaearth/did/didInfo?did=` |
+  | `getMeIdBySubAccount(me1…)` | `GET /metaearth/kyc/QuerySubAccountDidResponse?sub_account=` |
+- 實測（測試網 :1317）：
+  - 鏈上應用名稱 `me-hub`（`med` v2.0.18，cosmos-sdk v0.47.13、ethermint v0.22.0），network `mechain_400-1`。
+  - 不存在的地址或 DID → `codespace did code 111: DID not found`；不存在的子帳號 → `failed to get DID by sub-account`。對照組假路徑 → `Not Implemented`，代表三個路徑都是真的端點。
+  - `GET /metaearth/kyc/DIDs` 可列出真實 DID。以 DID `1788228745701` 測，三種查詢都回同一筆 `info`：`did`、`address`（me1 主帳號）、`pubkey`、`status = DID_STATUS_ACTIVE`、`regionId`、`kycLevel = KYC_LEVEL_TWO`、`sub_account`。
+  - **`sub_account` 參數必須用 bech32（`me1…`）**：同一個子帳號用 0x 格式（`0x277c…a9b4`）查會失敗。0x 與 me1 是同一組 20 bytes 的兩種編碼，後端要先轉換。
+  - 真實 DID 的主帳號公鑰是 `/cosmos.crypto.secp256k1.PubKey`（Cosmos 金鑰，不能簽 EVM 交易），EVM 錢包要以「子帳號」綁到 ME ID（`metaearth.kyc` 的 `MsgCreateSubAccount`）。
+- **決策（已實作）**：`packages/backend/src/meid.ts` 的 `RestMeIdProvider`（`MEID_PROVIDER=rest`，`ME_REST_URL` 預設 `http://118.175.0.249:1317`）：0x 錢包 → bech32 `me1…`（`@scure/base`）→ 先查子帳號，查不到再查主帳號；只接受 `DID_STATUS_ACTIVE`；`meIdKey = meIdKeyFromDid("did:me:" + did)`。
+  - 只有節點明確回「DID not found / failed to get DID by sub-account」才算沒有 ME ID；連線失敗、逾時（8 秒）、其他 HTTP 錯誤一律丟錯，Registrar 回 **502**，避免節點故障被誤判成「沒有 ME ID」。
+  - 驗證：`test/meid.rest.test.ts` 7 個單元測試 + 2 個即時測試（`ME_LIVE=1`，對測試網：已知子帳號查到 DID 1788228745701、未使用地址回沒有 ME ID）；以 `MEID_PROVIDER=rest` 啟動真正的 server，沒有 ME ID 的錢包請求綁定得到 403。
+  - 還需要：隊員真實帳號（已綁 ETH 子帳號）走一次「查到 → 簽 Bind → 鏈上綁定」的正向流程。
+- 掃描：最近 319 筆交易中 316 筆是 `MsgEthereumTx`、3 筆 `metaearth.rollapp.MsgUpdateState`；熱門 EVM 合約的 bytecode 都沒有 ME ID 相關 selector，ME ID 不是 EVM 合約。
+
 ## 待決（Phase 0 尚未完成的項目，需要隊員帳號 / 測試幣）
-- [ ] **ME ID SDK 來源**（D-011）：向主辦方 / Meta Earth 團隊取得。
-- [ ] **測試網 MEC**：需要有餘額的部署者帳號才能部署 Hello 合約與確認 MEC 在 EVM 中的小數位數（預期 18）。
-- [ ] **ME ID 查詢**：以隊員真實帳號測 `meta-earth-js-sdk` 的 `getMeIdByAddress`、`getMeIdBySubAccount`、`bindSubAccount` 回傳格式。
+- [x] **ME ID SDK 來源**（D-011）：不需要 SDK，直接查節點 REST API（D-015）。
+- [x] **測試網 MEC**：水龍頭 Hub 分頁領到 2 MEC，EVM 餘額 `0x1bc16d674ec80000`，確認 18 位小數；合約已部署並跑完 39 步（D-014、`docs/EVIDENCE.md`）。
+- [ ] **ME ID 查詢**：回傳格式已用鏈上真實 DID 驗證（D-015）；還要用隊員真實帳號（已綁 ETH 子帳號）走一次綁定。
 - [ ] **MetaMask**：自訂網路 chain 400 是否可簽交易（需要瀏覽器 + 有餘額的帳號）。

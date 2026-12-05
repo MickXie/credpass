@@ -10,9 +10,10 @@ evm_version = "paris"
 optimizer = true
 optimizer_runs = 200
 via_ir = false
-# Keep build metadata out of deployed bytecode: the default embeds local absolute
-# paths and would make deploys non-reproducible across machines.
+# Keep build metadata out of deployed bytecode: the default hash embeds local absolute
+# paths and would make deploys non-reproducible across machines (HANDOFF 4.1).
 bytecode_hash = "none"
+# fs_permissions paths must exist (Foundry canonicalizes them); deployments/.gitkeep keeps it in fresh clones
 fs_permissions = [{ access = "read-write", path = "../../deployments" }, { access = "read", path = "./" }]
 
 remappings = [

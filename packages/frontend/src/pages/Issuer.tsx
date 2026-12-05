@@ -6,6 +6,7 @@ import { RequireWallet, useApp } from "../App";
 import { BindCard } from "../bind";
 import { ABI, API, DEMO_ACCOUNTS, errorText, read, sendTx, short } from "../lib";
 import { encryptFor } from "../records";
+import { Icon, Steps } from "../ui";
 
 interface IssuerInfo {
   meIdKey: bigint;
@@ -66,10 +67,17 @@ function IssuerPortal() {
     );
   }
 
+  const stepNow = !meIdKey ? 0 : !me?.exists ? 1 : !me.active ? 2 : 3;
   return (
     <>
       {isAdmin && <AdminPanel />}
-      <section className="card">
+      {!isAdmin && (
+        <section className="panel issuer-steps">
+          <h1>成為簽發方</h1>
+          <Steps items={["綁定 ME ID", "申請並質押", "等管理員核准", "開始簽發"]} current={stepNow} />
+        </section>
+      )}
+      <section className="panel">
         <h2>簽發方狀態</h2>
         {!meIdKey ? (
           <p className="muted">管理員帳號不需要是簽發方。</p>
@@ -78,11 +86,12 @@ function IssuerPortal() {
             <p>申請需質押 {Number(env.dep.minStake) / 1e18} MEC，由管理員審核並指定等級（權重 1 / 2 / 4）。違規可被停權、沒收質押。</p>
             <div className="row">
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="簽發方名稱（例如：海大租屋房東）" />
-              <button disabled={!name || !!busy} onClick={apply}>{busy || "申請成為簽發方"}</button>
+              <button className="btn-primary" disabled={!name || !!busy} onClick={apply}>{busy || "申請成為簽發方"}</button>
             </div>
           </>
         ) : (
-          <p>
+          <p className="issuer-status">
+            <Icon name="stamp" size={18} />
             <b>{me.name}</b> · 等級 {me.tier || "—"}（權重 {[0, 1, 2, 4][me.tier] ?? 0}）· 質押 {Number(me.stake) / 1e18} MEC ·{" "}
             {me.active ? <span className="pos">已啟用</span> : <span className="warn">等待管理員核准 / 已停權</span>}
           </p>
@@ -141,8 +150,9 @@ function AttestForm() {
   }
 
   return (
-    <section className="card">
+    <section className="panel stamp-pad">
       <h2>簽發履約紀錄</h2>
+      <p className="muted">輸入持有者的錢包地址，選擇紀錄類型與結果。紀錄會綁在對方的 ME ID 上。</p>
       <label>
         持有者錢包地址
         <input list="demo-holders" value={holder} onChange={(e) => setHolder(e.target.value.trim())} placeholder="0x…" />
@@ -155,7 +165,7 @@ function AttestForm() {
         </datalist>
       )}
       {isAddress(holder) && (
-        <p className="muted small">
+        <p className={`holder-check ${holderKey ? "is-ok" : ""}`}>
           {holderKey === null ? "查詢中…" : holderKey === 0n ? "⚠ 這個地址尚未綁定 ME ID" : `ME ID 鍵 ${holderKey.toString().slice(0, 14)}…（紀錄會綁在這個 ME ID 上）`}
         </p>
       )}
@@ -163,11 +173,13 @@ function AttestForm() {
         <select value={kind} onChange={(e) => setKind(Number(e.target.value))}>
           {KINDS.map((k) => <option key={k.v} value={k.v}>{k.label}</option>)}
         </select>
-        <label className="radio"><input type="radio" checked={outcome === 1} onChange={() => setOutcome(1)} /> 正面（履約）</label>
-        <label className="radio"><input type="radio" checked={outcome === 0} onChange={() => setOutcome(0)} /> 負面（違約）</label>
-        <button disabled={!holderKey || !!busy} onClick={attest}>{busy || "簽發"}</button>
+        <div className="outcome" role="radiogroup" aria-label="結果">
+          <label className="radio radio-pos"><input type="radio" name="outcome" checked={outcome === 1} onChange={() => setOutcome(1)} /> 正面（履約）</label>
+          <label className="radio radio-neg"><input type="radio" name="outcome" checked={outcome === 0} onChange={() => setOutcome(0)} /> 負面（違約）</label>
+        </div>
+        <button className="btn-primary btn-lg" disabled={!holderKey || !!busy} onClick={attest}>{busy || "簽發"}</button>
       </div>
-      <p className="muted small">鏈上只會看到「誰簽發、權重、時間」；類型與正負面以承諾值隱藏，明文加密後只交給持有者。</p>
+      <p className="fine">鏈上只會看到「誰簽發、權重、時間」；類型與正負面以承諾值隱藏，明文加密後只交給持有者。</p>
     </section>
   );
 }
@@ -203,19 +215,19 @@ function AdminPanel() {
   }
 
   return (
-    <section className="card admin">
+    <section className="panel admin">
       <h2>管理員：簽發方審核</h2>
       {pending.length === 0 ? (
-        <p className="muted">目前沒有申請。</p>
+        <p className="muted">目前沒有待審核的申請。簽發方送出申請後會出現在這裡。</p>
       ) : (
-        <table>
+        <div className="table-wrap"><table>
           <thead><tr><th>名稱</th><th>地址</th><th>狀態</th><th>等級</th><th></th></tr></thead>
           <tbody>
             {pending.map((p) => (
               <tr key={p.issuer}>
                 <td>{p.name}</td>
                 <td><code>{short(p.issuer)}</code></td>
-                <td>{p.info.active ? `已啟用（等級 ${p.info.tier}）` : "待審核 / 停權"}</td>
+                <td>{p.info.active ? <span className="status status-2">已啟用（等級 {p.info.tier}）</span> : <span className="status status-wait">待審核 / 停權</span>}</td>
                 <td>
                   <select value={tiers[p.issuer] ?? 2} onChange={(e) => setTiers({ ...tiers, [p.issuer]: Number(e.target.value) })}>
                     <option value={1}>1（權重 1）</option>
@@ -224,13 +236,13 @@ function AdminPanel() {
                   </select>
                 </td>
                 <td>
-                  <button onClick={() => act("approve", p.issuer)}>核准</button>{" "}
-                  {p.info.active && <button className="ghost" onClick={() => act("suspend", p.issuer)}>停權</button>}
+                  <button className="btn-primary btn-sm" onClick={() => act("approve", p.issuer)}>核准</button>{" "}
+                  {p.info.active && <button className="btn-danger-soft btn-sm" onClick={() => act("suspend", p.issuer)}>停權</button>}
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </section>
   );

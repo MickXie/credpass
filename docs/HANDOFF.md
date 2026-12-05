@@ -1,6 +1,7 @@
 ﻿# 交接文件（HANDOFF）— 給下一個接手的 AI agent
 
-> 最後更新：2026-12-05（Phase 5 測試網部署完成；M1 已可在 ME 測試網跑完整流程）。
+> 最後更新：2026-12-06（合併兩條線：第 2 位 agent（macOS）的 Playwright E2E、ME ID REST 查詢、UI 改版、簡報；隊友的 Phase 5 測試網部署，M1 已可在 ME 測試網跑完整流程）。
+> 使用者：**BEACON（12/06）與 HARBOR（12/21）都參加**，希望盡量做多、做完整。
 > **這份文件是接手的唯一入口。** 照順序讀完第 0–3 節就能開工。
 > **每個 agent 在 token / context 快用完前，都要更新這份文件、`docs/PROGRESS.md`，然後 commit + push。**
 
@@ -36,11 +37,11 @@
 | 0 可行性 | 大部分完成 | chainId 400、BN254 預編譯可用、EVM 要用 `paris`（`docs/DECISIONS.md` D-001～D-003） |
 | 1 分數規格 + 合約 | ✅ | `forge test` 75 pass；核心合約行覆蓋率 100% |
 | 2 ZK 電路 | ✅ | 35,435 條約束；G4 1000/1000、G3 320/320；`docs/ZK.md` |
-| 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy，13 tests；**缺 Indexer、Vault 取件驗證、Docker、真實 ME ID 查詢** |
-| 4 前端 | 三頁完成 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；**缺 Playwright、筆電 G6** |
+| 3 後端 | 核心完成 | Registrar（EIP-712 Bind）/ Vault / RPC proxy；真實 ME ID 查詢已實作（`MEID_PROVIDER=rest`，D-015），21 tests；**缺 Indexer、Vault 取件驗證、Docker、真實帳號正向綁定** |
+| 4 前端 | 三頁完成 + 改版 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；Playwright E2E 1 passed（`pnpm --filter @credpass/frontend e2e`）；**缺筆電 G6** |
 | 5 測試網部署 | ✅ | 7 合約在 chain 400；`e2e:testnet` 39/39；`docs/EVIDENCE.md`、`deployments/me-testnet.json` |
 | 6 評測 / 加分 | ❌ 未開始 | |
-| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書；缺截圖、影片、簡報、待補數據 |
+| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書、7 張截圖、13 頁簡報（連結見 PROGRESS Phase 7）；缺影片、待補數據 |
 
 驗證指令：
 
@@ -71,6 +72,12 @@ pnpm install          # pnpm 9.15.9（package.json 的 packageManager）
   - 在 Git Bash 跑 `foundryup` 最省事：`~/.foundry/bin/foundryup`。
 - circom 2.2.3：**只有要重新編譯電路才需要**。編好的 `credit.wasm`、`credit_final.zkey`、verifier 都已 commit。
 - snarkjs 0.7.5：已在 devDependencies。
+
+**macOS（第 2 位 agent，Apple Silicon）**：全部驗證都能跑。
+- Node 25 沒有內建 corepack：用 `npm install -g pnpm@9.15.9`。
+- `foundryup` 不會自動改 PATH：在 `~/.zshrc` 加 `export PATH="$HOME/.foundry/bin:$PATH"`。
+- 路徑含空格（例如 `Application Support`）時，`blake-hash` 原生模組編譯失敗，但會退回 JS 實作，測試不受影響。
+- 縮減版電路測試（`G4_CASES=50 …`）會覆寫 `packages/circuits/reports/*.json`，跑完要 `git checkout packages/circuits/reports/`。`e2e:local` 也會改寫 `docs/E2E-LOCAL.md`，沒要更新證據就還原。
 
 **第一位 agent 的環境是 Windows 11 + PowerShell 5.1**，換機器就不適用：
 - 工具在 `%USERPROFILE%\.local\bin`（Foundry 現在在 `%USERPROFILE%\.foundry\bin`），每個 PowerShell 指令先跑
@@ -106,7 +113,7 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 - 測試網的兩個坑已寫進 D-014：`eth_estimateGas` 只回 intrinsic gas（所以腳本固定 `gas: 1_500_000n`）；`eth_getTransactionReceipt` 的 `gasUsed` 一律是 `gasLimit / 2`。
 - 公開瀏覽器 <https://www.explorer-testnet.me> 只索引 Cosmos 交易，**查不到 EVM 交易雜湊**；驗證一律用 `cast`（指令在 `docs/EVIDENCE.md` 開頭）。
 - 後端接測試網：`ME_RPC_URL=http://118.175.0.249:8545 DEPLOYMENTS_FILE=deployments/me-testnet.json pnpm --filter @credpass/backend start`（Registrar 私鑰已在 `.env`）。
-  - ME ID 查詢仍是 `MEID_PROVIDER=mock`（見第 6 節），文件要誠實標註。
+  - ME ID 查詢：後端可設 `MEID_PROVIDER=rest` 查真的 ME ID（D-015）；測試錢包沒有 ME ID 會被拒，所以 `e2e:testnet` 內部用 mock（見第 6 節）。
 
 ### 4.2 Phase 7 文件 / 提交素材（最優先，草稿已完成）
 - 已有：`README.md`、`docs/DEMO.md`、`docs/作品說明書.md`、`scripts/seed-demo.ts`（`pnpm --filter @credpass/scripts seed:demo`，在全新 dev:stack 上只跑一次）。
@@ -114,15 +121,22 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 - 還標「⏳ 待補」、只能用實際輸出填的：
   - Sybil（`EVALUATION.md`、`docs/figures/sybil.png`）→ 對照實驗還沒跑
   - 筆電 G6（`localStorage["credpass:proofTimes"]`，`/lend` 頁會顯示中位數）
-  - 展示影片、簡報
   - 團隊分工：要問使用者
-- 截圖已完成（2026-12-05）：`docs/figures/` 的 5 張圖，已嵌入作品說明書 §5.1。重拍方式：`dev:stack` → `seed:demo` → 前端，依 DEMO.md 走一次。
-- 提交前：打 tag `v1.0-submission`。
+- 截圖兩套：
+  - `docs/figures/screens/` 7 張是**改版後**的畫面，由 Playwright `CAPTURE=1` 從實際流程自動產生，作品說明書 §5.1 用這套。
+  - `docs/figures/*.png` 5 張是改版前的手動截圖（隊友拍的），保留當紀錄。
+- 簡報：13 頁，連結見 PROGRESS Phase 7；第 12 頁已把測試網部署改成已完成。封面與結尾 `[隊伍名稱]` 待填。
+- 還沒做：展示影片；提交前打 tag `v1.0-submission`。
 
 ### 4.3 Phase 4 收尾
-- Playwright E2E：`packages/frontend/e2e/`，起 dev-stack + vite。
-  - 流程：選帳號 → 綁定 → 申請 → 管理員核准 → 簽發 → 證明借款 → 還款 → 違約（`evm_increaseTime`）→ 新錢包看到負面紀錄。
-  - 第一位 agent 曾在瀏覽器 console 用 JS 自動點過這整條流程，按鈕文字可當 selector：「綁定 ME ID」「申請成為簽發方」「核准」「簽發」「出示證明」「直接借款」「還款」「標記違約」。
+- ✅ Playwright E2E（第 2 位 agent）：`pnpm --filter @credpass/frontend e2e`（要有 anvil / forge 在 PATH；第一次要 `npx playwright install chromium`）。
+  - 自己起 anvil :8546、後端 :8788、vite :5175，不會干擾 :8545 / :8787 / :5174 的 dev-stack。但 `copy-assets` 會覆寫 `public/deployments.json`，跑完 e2e 要重啟自己的 `pnpm dev`。
+  - `CAPTURE=1` 會把 7 張截圖寫到 `docs/figures/screens/`（作品說明書、簡報可用）。
+  - 不在 CI：前端腳本叫 `e2e` 不叫 `test`，CI 的 `pnpm -r --if-present test` 不會跑到。
+- ✅ 視覺改版「簽證頁」（見 PROGRESS Phase 4）。改 UI 時注意：
+  - E2E 依賴的選擇器與文字不要改：`選擇帳號`（aria-label）、帳號標籤、`.addr[title]`、`.txlog li.ok/.bad`、`.passport`、`.score .big`、`table .pos/.neg`、`.admin tr`、各按鈕文字。
+  - SVG 屬性（`stroke=`、`fill=`）不吃 `var()`，CSS 變數要放 `style`。
+  - React effect 一律用大括號，不要用箭頭函式直接回傳（`window.scrollTo` 在新版 Chromium 會回傳 Promise）。
 - 筆電上量 G6：`/lend` 每次證明的時間存在 `localStorage["credpass:proofTimes"]`，頁面會顯示中位數。PLAN 門檻是筆電 < 10 秒。
 
 ### 4.4 Phase 3 剩餘
@@ -151,9 +165,11 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 
 ## 6. 需要使用者 / 隊員提供（沒有就跳過，不要捏造）
 - ~~水龍頭的一次人工操作~~：**已完成**（2026-12-05，Hub 分頁領 2 MEC 到 `me1aecx…qrsr3`；DA 分頁不會入帳，D-014）。之後若 deployer 餘額不足（重跑部署會再花 MEC），要再請使用者領一次。
-- **ME ID 查詢方式**：npm 上的 `meta-earth-js-sdk` 已在 2026-02-12 下架（D-011）。需要主辦方提供 SDK 或 API。
-  - 介面已預留：`packages/backend/src/meid.ts` 的 `SdkMeIdProvider`，目前會丟錯。
-  - 可能的替代：水龍頭 `/faucet/kyc/info?address=` 會回 `did`（D-012，尚待有 KYC 的地址驗證）。
+- **ME ID 查詢方式**：✅ 已解決。SDK 雖然下架（D-011），但它只是對節點 REST API 發 GET，測試網 `http://118.175.0.249:1317` 可以直接查（D-015）。
+  - ✅ 已實作：`packages/backend/src/meid.ts` 的 `RestMeIdProvider`，後端設 `MEID_PROVIDER=rest` 即可（`.env.example` 已更新）。即時測試：`ME_LIVE=1 pnpm --filter @credpass/backend test`。
+  - `e2e:testnet` 的角色是新產生的金鑰、沒有 ME ID，腳本內仍用 mock，文件要誠實標註。
+  - 另一個管道：水龍頭 `/faucet/kyc/info?address=` 也會回 `did`（D-012），目前用不到。
+  - 仍需要：隊員真實 ME ID（已綁 ETH 子帳號），做一次端到端綁定驗證。
 - 隊員真實 ME ID 帳號。
 - 作品說明書的團隊分工（§4.8）。
 - 是否安裝 Docker。
@@ -164,8 +180,8 @@ pnpm --filter @credpass/frontend dev          # 另一個終端 → http://local
 packages/score-spec   分數規則 + Poseidon（poseidon-lite）+ meIdKey；SPEC.md 是規格本文
 packages/contracts    Foundry；src/ 六個合約 + backends/ + generated/Groth16Verifier.sol；script/Deploy.s.sol
 packages/circuits     credit.circom（N=32）；src/input.ts 的 buildInput；artifacts/ 已 commit
-packages/backend      Fastify：/registrar/bind-auth、/vault/*、/rpc；src/meid.ts（Mock / SDK provider）
-packages/frontend     Vite + React：pages/Me|Issuer|Lend；prover.worker.ts；records.ts（ECDH/AES-GCM + 紀錄同步）；bind.tsx
+packages/backend      Fastify：/registrar/bind-auth、/vault/*、/rpc；src/meid.ts（Mock / REST provider）
+packages/frontend     Vite + React：pages/Home|Me|Issuer|Lend；ui.tsx（章、護照、分數錶、吉祥物、圖示）；styles.css（設計 token）；prover.worker.ts；records.ts（ECDH/AES-GCM + 紀錄同步）；bind.tsx
 scripts/              e2e.ts（--local / --testnet）、dev-stack.ts
 docs/                 PLAN、PROGRESS、DECISIONS（D-001～D-014）、SECURITY、ZK、E2E-LOCAL、EVIDENCE、HANDOFF（本檔）
 ```

@@ -30,7 +30,8 @@
 
 ## Phase 3：後端 — 進行中
 - [x] Registrar（錢包簽訊息驗證 → ME ID 查詢 → EIP-712 Bind 簽章）、Issuer helper、Vault（只存密文）、RPC Proxy（白名單），11 個測試通過
-- [ ] ME ID 真實查詢（SDK 已下架，D-011）
+- [x] ME ID 真實查詢：`RestMeIdProvider`（`MEID_PROVIDER=rest`）直接查節點 REST API（D-015）。後端 21 pass + 2 個即時測試對測試網通過；Registrar 查詢失敗時回 502
+- [ ] 用隊員真實 ME ID（已綁 ETH 子帳號）走一次正向綁定
 - [ ] Indexer、Vault 取件簽章驗證、合約↔後端 EIP-712 整合測試、Docker
 ## Phase 4：前端 — 進行中
 - [x] **本機端對端腳本（真證明）**：`pnpm --filter @credpass/scripts e2e:local` → 39/39 步驟符合預期（`docs/E2E-LOCAL.md`）
@@ -46,13 +47,25 @@
     → 阿華新錢包綁同一 ME ID，看到違約負面紀錄、分數 2
   - **瀏覽器證明時間 10 次中位數 717.5 ms**（32 核桌機；見 `docs/ZK.md` §4；筆電待量）
   - `vite build` 成功（主 bundle 1.1 MB，有 chunk 大小警告，未處理）
-- [ ] Playwright E2E
+- [x] Playwright E2E（2026-12-05）：`pnpm --filter @credpass/frontend e2e`，1 passed（7.7 秒）。自己起 anvil :8546 + 後端 :8788 + vite :5175，從瀏覽器 UI 走完綁定 → 申請 → 核准（等級 2 / 3）→ 簽發 4 筆 → 小明分數 ≥ 80、證明借款（抵押 0.5 MEC）→ 還款 → 阿華 150% 借款 → `evm_increaseTime 301` → 標記違約 → 阿華新錢包綁同一 ME ID，看到 1 正 1 負、分數 18、`/lend` 沒有證明選項。`CAPTURE=1` 產生 7 張截圖到 `docs/figures/screens/`
+  - 順手修正：切換帳號時 `meIdKey` 會短暫沿用前一個帳號的值（`App.tsx`）
+- [x] 前端視覺改版「簽證頁」（2026-12-05，第 2 位 agent；參考 slapmac.com 的細節密度，但用護照 / 簽證章自己的風格）
+  - 設計系統寫在 `packages/frontend/src/styles.css` 開頭的 token：紙色 #EDF1EA、海軍藍 #142B52、印泥紫 #5A3FA0、金 #B38A2E、青 #0E7A6C；紅 #C8372D 只用在負面 / 違約
+  - 首頁：護照封面打開、三枚章落下、金色「分數 ≥ 80」封印（唯一自動播放的動畫）；「你的下一步」依目前帳號狀態亮起下一步；
+    三個角色區塊各有可操作的小示範（分數錶、試蓋一枚章、抵押比例切換）；「誰看得到什麼」；「試著藏起那筆違約」示範累加器對不上
+  - `/me` 改成護照跨頁（身分頁 + 簽證頁 + MRZ）；`/lend` 三個抵押級距並排、證明流程分步顯示；`/issuer` 申請流程分步
+  - 共用：深色模式（記在 localStorage）、交易 toast、回到頂端、`prefers-reduced-motion`、帳號選單依角色分組、手繪吉祥物
+  - 修正：React effect 回傳 `window.scrollTo` 的 Promise 導致白畫面；手機版護照用 `zoom` 而非 `transform` 避免頁面橫向溢出；
+    `/me` 同步加上 stale guard（切換帳號時舊帳號的同步結果不會蓋掉新帳號）；分數算出前顯示「…」，不再先閃一個假的 50
+  - 驗證：`tsc` 無錯誤、`vite build` 成功、Playwright E2E 1 passed（9.5 秒，選擇器沒改）、`CAPTURE=1` 重新產生 7 張截圖；
+    在瀏覽器檢查淺色 / 深色、1280 寬與 375 寬手機版
 - [ ] 筆電上量 G6；MetaMask（chain 400）實機測試
 ## Phase 5：ME 測試網部署（M1）— 完成（2026-12-05）
 - [x] 產生 8 組全新測試錢包（deployer / registrar / 3 簽發方 / 2 持有者 / 新錢包），`.env` 已填好（`.env` 不 commit；地址見 `.env` 開頭註解）
 - [x] `foundry.toml` 加 `bytecode_hash = "none"`（不再把本機絕對路徑寫進 metadata）；`forge test` 仍 **75 pass**
 - [x] 水龍頭與地址格式查清（D-012、D-014）：`0x…` 會被擋，要用 bech32 `me1…`（41 字元）；**要選「Hub」分頁**（DA 分頁領的不會到 EVM 帳戶）
 - [x] `e2e:testnet` 的 legacy gas（`type: legacy` + `eth_gasPrice`）、明確 `gas` 上限（節點 `eth_estimateGas` 只回 intrinsic gas）與 Windows 上 `DEPLOYMENTS_OUT` 路徑問題已修；`deployments/.gitkeep` 讓資料夾一定存在（D-013、D-014）
+- [x] macOS（Apple Silicon、Node 25.8.2、pnpm 9.15.9、forge 1.10.1）重跑全部驗證：score-spec 12 pass、contracts 75 pass、backend 13 pass、circuits（`G4_CASES=50 G3_CASES=2`）2 pass、frontend `tsc` + `vite build` 無錯誤
 - [x] 修正後本機 `e2e:local` 重跑：**全部步驟符合預期**（`docs/E2E-LOCAL.md` 已重新產生）
 - [x] 測試網領到 2 MEC 後跑 `pnpm --filter @credpass/scripts e2e:testnet`：**39/39 步驟符合預期**（`docs/EVIDENCE.md`、`deployments/me-testnet.json`）
   - 7 個合約部署於 chain 400：IdentityRegistry `0xe174…644B`、IssuerRegistry `0xDeDb…05C6`、AttestationRegistry `0x1207…D314`、Groth16Verifier `0x8418…67b8`、ProofBackend `0x7e49…679A`、CreditProofVerifier `0x3B63…14C6`、CredLendPool `0xe3bf…72B`
@@ -70,6 +83,10 @@
 - [x] `scripts/seed-demo.ts`（`seed:demo`）：預先建好 3 個簽發方與阿華的違約紀錄；在全新 dev:stack 上驗證通過
 - [x] `docs/作品說明書.md` 草稿（PLAN §12 大綱）
 - [x] 測試網數據已填回文件：README「目前狀態」與指標表、作品說明書 G1 / §4.6 / §5.4（39/39、合約地址、`EVIDENCE.md`）
+- [x] 系統截圖（改版後）：`docs/figures/screens/` 7 張，由 Playwright `CAPTURE=1` 從實際流程產生（2026-12-05）。`docs/figures/*.png` 5 張是改版前的手動截圖
+- [x] 簡報（2026-12-05）：13 頁，與網頁同一套「簽證頁」視覺；每頁附講稿；數字全部取自本表、`docs/ZK.md`、`docs/EVIDENCE.md`
+  - 位置：Claude Slides 簡報 https://claude.ai/artifact/NKEhq7xCCZjUWu4mutqH99 （目前只有擁有者看得到，要給隊友請在簡報頁按 Share）
+  - 第 12 頁已把「部署到 ME 測試網」移到已完成（39/39）；封面與結尾的 `[隊伍名稱]` 待填
 - [ ] Sybil 對照實驗、筆電 G6、團隊分工（文件上仍標「⏳ 待補」）
-- [ ] 展示影片、簡報
+- [ ] 展示影片
 - [ ] 提交前打 tag（`v1.0-submission`）

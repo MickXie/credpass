@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useApp } from "./App";
 import { ABI, API, errorText, sendTx } from "./lib";
 import { holderKeyPair } from "./records";
+import { Icon } from "./ui";
 
 /** Registrar-authorised ME ID binding + encrypted-inbox registration, shared by /me and /issuer. */
 export function useBinding() {
@@ -53,11 +54,21 @@ export function useBinding() {
 
 export function BindCard({ children }: { children: ReactNode }) {
   const { bind, busy } = useBinding();
+  const { wallet } = useApp();
   return (
-    <section className="card">
-      <h2>綁定 ME ID</h2>
-      {children}
-      <button disabled={!!busy} onClick={bind}>{busy || "綁定 ME ID"}</button>
+    <section className="bind">
+      <div className="bind-art" aria-hidden="true">
+        <span className="bind-node bind-wallet"><Icon name="coins" size={22} /><small>錢包</small></span>
+        <span className="bind-link" />
+        <span className="bind-node bind-meid"><Icon name="shield" size={22} /><small>ME ID</small></span>
+      </div>
+      <div className="bind-body">
+        <h2>綁定 ME ID</h2>
+        {children}
+        <p className="bind-who">要綁定的錢包：<code>{wallet?.address}</code></p>
+        <button className="btn-primary btn-lg" disabled={!!busy} onClick={bind}>{busy || "綁定 ME ID"}</button>
+        <p className="fine">按下後會請錢包簽一段文字（不花手續費），再送出一筆綁定交易。</p>
+      </div>
     </section>
   );
 }
