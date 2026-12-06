@@ -41,7 +41,7 @@
 | 4 前端 | 三頁完成 + 改版 | 瀏覽器點過完整流程；證明中位數 717.5 ms（10 次，32 核桌機）；Playwright E2E 1 passed（`pnpm --filter @credpass/frontend e2e`）；**缺筆電 G6** |
 | 5 測試網部署 | ✅ | 7 合約在 chain 400；`e2e:testnet` 39/39；`docs/EVIDENCE.md`、`deployments/me-testnet.json` |
 | 6 評測 / 加分 | ❌ 未開始 | |
-| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書、7 張截圖、13 頁簡報（連結見 PROGRESS Phase 7）；缺影片、待補數據 |
+| 7 文件 / 展示 | 草稿完成 | README、DEMO、作品說明書、7 張截圖、15 頁簡報（連結見 PROGRESS Phase 7）、`docs/現實檢討.md`；缺影片、待補數據 |
 
 驗證指令：
 
