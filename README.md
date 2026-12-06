@@ -19,7 +19,7 @@
 ## 核心設計：為什麼藏不住負面紀錄
 
 1. 簽發方只把承諾值 `cc = Poseidon(kind, outcome, salt)` 送上鏈，明文用 ECDH + AES-GCM 加密後交給持有者。
-2. `AttestationRegistry` 依序計算 `leaf = Poseidon(cc, weight, t)`，再算 `acc' = Poseidon(acc, leaf)`。每個 ME ID 都有一個累加器和筆數，負面與正面紀錄長得一樣。
+2. `AttestationRegistry` 依序計算 `leaf = Poseidon(cc, weight, t)`，再算 `acc' = Poseidon(acc, leaf)`。每個 ME ID 都有一個累加器和筆數；一般簽發方蓋的章，正面與負面在鏈上長得一樣（借貸池的還款 / 違約紀錄除外，見 D-007）。
 3. 電路要求持有者用**全部**紀錄、照原順序重算出**鏈上當下**的累加器與筆數，然後才計算分數並檢查門檻。
    - 少一筆、換順序、改任何一個欄位，或用舊的累加器，都對不上，證明產生不出來。
    - 這部分用 G3 實測：16 類竄改 × 20 組，320/320 被拒。
@@ -144,6 +144,7 @@ pnpm --filter @credpass/scripts e2e:testnet    # 部署 + 全流程 → deployme
   - `meIdKey` 公開，同一人的多個地址可被關聯。這是為了「洗不掉」所做的取捨。
   - 紀錄筆數、簽發方、時間在鏈上可見。
 - 分數規則僅供示範，不構成金融建議；只使用測試網 MEC。
+- **離實用還有距離**：借款沒有額度上限、不收利息、押 MEC 借 MEC、私鑰沒有備份、違約一年後不再扣分、簽發方缺乏誘因等。逐條分析與改法見 [`docs/現實檢討.md`](docs/現實檢討.md)。
 
 ## 進度
 
